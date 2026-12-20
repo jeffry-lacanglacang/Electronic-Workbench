@@ -270,18 +270,14 @@
                 <span id="tool-mode-label">select</span>
             </div>
 
-            <div id="wire-color-wrapper" class="relative flex flex-[1.4] sm:flex-none items-center justify-center bg-slate-100 dark:bg-slate-800 border-0 border-x sm:border border-slate-200 dark:border-slate-700 rounded-none sm:rounded-xl px-2 sm:px-2.5 hdr-btn sm:min-w-[44px] shrink-0" title="Active Wire Color: SIG (Amber)">
-                <span id="wire-color-swatch" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-white dark:border-slate-900 ring-1 ring-slate-400/60 dark:ring-slate-500/70 shadow-sm pointer-events-none shrink-0" style="background: #f59e0b;"></span>
-                <select id="wire-color-select" aria-label="Active Wire Color" class="absolute inset-full w-full h-full opacity-0 cursor-pointer">
-                    <option value="VCC">VCC (+V Red)</option>
-                    <option value="GND">GND (0V Black)</option>
-                    <option value="SIG" selected>SIG (Amber)</option>
-                    <option value="CLK">CLK (Purple)</option>
-                    <option value="DATA">DATA (Blue)</option>
-                    <option value="OUT">OUT (Green)</option>
-                    <option value="AC">AC (Orange)</option>
-                    <option value="BUS">BUS (Grey)</option>
-                </select>
+            <div id="wire-color-wrapper" class="relative flex flex-[1.4] sm:flex-none items-center justify-center shrink-0">
+                <button id="btn-wire-color" type="button" aria-label="Active Wire Color" aria-haspopup="true" aria-expanded="false" title="Active Wire Color: SIG (Amber)" class="hdr-btn flex items-center justify-center gap-1 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border-0 border-x sm:border border-slate-200 dark:border-slate-700 rounded-none sm:rounded-xl px-2 sm:px-2.5 sm:min-w-[44px] cursor-pointer">
+                    <span id="wire-color-swatch" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-white dark:border-slate-900 ring-1 ring-slate-400/60 dark:ring-slate-500/70 shadow-sm pointer-events-none shrink-0" style="background: #d97706;"></span>
+                </button>
+                <div id="menu-wire-color" class="hidden fixed md:absolute left-2 md:left-0 top-[44px] md:top-auto md:mt-1.5 w-56 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-2 z-50">
+                    <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Wire Color / Potential</div>
+                    <div id="wire-color-list" class="grid grid-cols-1 gap-0.5 mt-1 max-h-[60vh] overflow-y-auto"></div>
+                </div>
             </div>
 
             <div class="hidden sm:flex items-center bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg sm:rounded-xl overflow-hidden shrink-0" title="Zoom Controls">
@@ -589,6 +585,10 @@
                         <option value="OUT">OUT — Output (Green)</option>
                         <option value="AC">AC — Alternating (Orange)</option>
                         <option value="BUS">BUS — Segment/General (Grey)</option>
+                        <option value="CYAN">CYAN — Aqua</option>
+                        <option value="PINK">PINK — Magenta</option>
+                        <option value="TEAL">TEAL — Mint</option>
+                        <option value="BROWN">BROWN — Earth</option>
                     </select>
                 </div>
 
@@ -679,7 +679,11 @@ const WIRE_STYLES = {
     'DATA': { name: 'DATA (Blue)',       color: '#0284c7', lightColor: '#0369a1', activeColor: '#38bdf8', dash: [] },
     'OUT':  { name: 'OUT (Green)',       color: '#16a34a', lightColor: '#15803d', activeColor: '#4ade80', dash: [] },
     'AC':   { name: 'AC (Orange)',       color: '#ea580c', lightColor: '#c2410c', activeColor: '#fb923c', dash: [5, 3] },
-    'BUS':  { name: 'BUS (Grey)',        color: '#94a3b8', lightColor: '#64748b', activeColor: '#e2e8f0', dash: [] }
+    'BUS':  { name: 'BUS (Grey)',        color: '#94a3b8', lightColor: '#64748b', activeColor: '#e2e8f0', dash: [] },
+    'CYAN': { name: 'CYAN (Aqua)',       color: '#06b6d4', lightColor: '#0e7490', activeColor: '#67e8f9', dash: [] },
+    'PINK': { name: 'PINK (Magenta)',    color: '#ec4899', lightColor: '#be185d', activeColor: '#f472b6', dash: [] },
+    'TEAL': { name: 'TEAL (Mint)',       color: '#14b8a6', lightColor: '#0f766e', activeColor: '#5eead4', dash: [] },
+    'BROWN':{ name: 'BROWN (Earth)',     color: '#a16207', lightColor: '#713f12', activeColor: '#ca8a04', dash: [] }
 };
 
 function getWireStrokeColor(ws, isDark = state.darkMode) {
@@ -3839,8 +3843,40 @@ function setupCanvasInteractions() {
 
         const wireHit = findWireHitDetails(world.x, world.y, getHitTolerance(11, 19, isTouchEvt));
         if (wireHit) {
-            state.selectedIds.clear(); state.selectedIds.add(wireHit.wire.id);
-            state.draggingWire = { wire: wireHit.wire, mode: wireHit.hitType, vertexIndex: wireHit.vertexIndex, segIndex: wireHit.segIndex, startWorld: world, origPoints: JSON.parse(JSON.stringify(wireHit.wire.points)), moved: false };
+            if (!state.selectedIds.has(wireHit.wire.id) && !e.shiftKey) {
+                state.selectedIds.clear();
+            }
+            state.selectedIds.add(wireHit.wire.id);
+            const isTermAnchored = (pt) => {
+                if (!pt) return false;
+                for (const c of state.components) {
+                    for (const t of getComponentTerminalsWorld(c)) {
+                        if (Math.hypot(t.x - pt.x, t.y - pt.y) < 3) return true;
+                    }
+                }
+                for (const other of state.wires) {
+                    if (other.id === wireHit.wire.id) continue;
+                    const op = other.points || [];
+                    for (let i = 0; i < op.length - 1; i++) {
+                        if (distToSegment(pt.x, pt.y, op[i].x, op[i].y, op[i + 1].x, op[i + 1].y) < 3) return true;
+                    }
+                }
+                return false;
+            };
+            const origPts = JSON.parse(JSON.stringify(wireHit.wire.points));
+            const startAnchored = isTermAnchored(origPts[0]);
+            const endAnchored = isTermAnchored(origPts[origPts.length - 1]);
+            state.draggingWire = {
+                wire: wireHit.wire,
+                mode: wireHit.hitType,
+                vertexIndex: wireHit.vertexIndex,
+                segIndex: wireHit.segIndex,
+                startWorld: world,
+                origPoints: origPts,
+                startAnchored,
+                endAnchored,
+                moved: false
+            };
             updateFloatingActions(); refreshInspectorIfOpen(); render(); return;
         }
 
@@ -3885,11 +3921,106 @@ function setupCanvasInteractions() {
         }
         if (state.draggingWire) {
             const dw = state.draggingWire;
-            const dx = snapVal(world.x - dw.startWorld.x), dy = snapVal(world.y - dw.startWorld.y);
-            const pts = JSON.parse(JSON.stringify(dw.origPoints));
-            if (dw.mode === 'vertex') pts[dw.vertexIndex] = { x: dw.origPoints[dw.vertexIndex].x + dx, y: dw.origPoints[dw.vertexIndex].y + dy };
-            else { for (let i = 0; i < pts.length; i++) { pts[i].x = dw.origPoints[i].x + dx; pts[i].y = dw.origPoints[i].y + dy; } }
-            dw.wire.points = pts; if (dx || dy) dw.moved = true; render(); return;
+            const dx = snapVal(world.x - dw.startWorld.x);
+            const dy = snapVal(world.y - dw.startWorld.y);
+            const orig = dw.origPoints;
+            let pts = JSON.parse(JSON.stringify(orig));
+
+            if (dw.mode === 'vertex') {
+                const vi = dw.vertexIndex;
+                const nx = snapVal(orig[vi].x + dx);
+                const ny = snapVal(orig[vi].y + dy);
+                if (vi === 0 || vi === orig.length - 1) {
+                    // Re-route only the dragged endpoint while keeping the opposite end connected
+                    dw.wire.points = pts;
+                    moveWireEndpointOrthogonal(dw.wire, vi, nx, ny);
+                } else {
+                    // Interior corner: keep both endpoints anchored by adjusting orthogonal segments
+                    const prev = orig[vi - 1];
+                    const next = orig[vi + 1];
+                    const cur = orig[vi];
+                    const prevHoriz = Math.abs(prev.y - cur.y) < 1;
+                    const nextHoriz = Math.abs(next.y - cur.y) < 1;
+                    const out = [];
+                    for (let i = 0; i < orig.length; i++) {
+                        if (i === vi - 1 && prevHoriz && vi - 1 > 0) out.push({ x: prev.x, y: ny });
+                        else if (i === vi - 1 && !prevHoriz && vi - 1 > 0) out.push({ x: nx, y: prev.y });
+                        else if (i === vi) {
+                            if (vi - 1 === 0 && dw.startAnchored) {
+                                out.push(prevHoriz ? { x: prev.x, y: ny } : { x: nx, y: prev.y });
+                            }
+                            out.push({ x: nx, y: ny });
+                            if (vi + 1 === orig.length - 1 && dw.endAnchored) {
+                                out.push(nextHoriz ? { x: next.x, y: ny } : { x: nx, y: next.y });
+                            }
+                        } else if (i === vi + 1 && nextHoriz && vi + 1 < orig.length - 1) out.push({ x: next.x, y: ny });
+                        else if (i === vi + 1 && !nextHoriz && vi + 1 < orig.length - 1) out.push({ x: nx, y: next.y });
+                        else out.push({ x: orig[i].x, y: orig[i].y });
+                    }
+                    dw.wire.points = out;
+                }
+            } else {
+                // Segment drag: slide perpendicularly while keeping anchored endpoints locked
+                const si = Math.max(0, Math.min(orig.length - 2, dw.segIndex));
+                const pA = orig[si];
+                const pB = orig[si + 1];
+                const isHoriz = Math.abs(pA.y - pB.y) <= Math.abs(pA.x - pB.x);
+                const delta = isHoriz ? dy : dx;
+                if (delta !== 0) {
+                    const out = [];
+                    for (let i = 0; i < orig.length; i++) {
+                        if (i === si) {
+                            if (si === 0 && dw.startAnchored) {
+                                out.push({ x: pA.x, y: pA.y });
+                            }
+                            out.push(isHoriz ? { x: pA.x, y: pA.y + delta } : { x: pA.x + delta, y: pA.y });
+                        } else if (i === si + 1) {
+                            out.push(isHoriz ? { x: pB.x, y: pB.y + delta } : { x: pB.x + delta, y: pB.y });
+                            if (si + 1 === orig.length - 1 && dw.endAnchored) {
+                                out.push({ x: pB.x, y: pB.y });
+                            }
+                        } else if (i === si - 1 && si - 1 >= 0) {
+                            const prev = orig[i];
+                            const adjPerp = isHoriz ? (Math.abs(prev.x - pA.x) < 1) : (Math.abs(prev.y - pA.y) < 1);
+                            if (adjPerp && i === 0 && dw.startAnchored) {
+                                out.push({ x: prev.x, y: prev.y });
+                            } else {
+                                out.push({ x: prev.x, y: prev.y });
+                            }
+                        } else {
+                            out.push({ x: orig[i].x, y: orig[i].y });
+                        }
+                    }
+                    // Keep adjacent interior corners orthogonal when a segment slides
+                    if (si > 0) {
+                        const prev = orig[si - 1];
+                        const adjMatchesAxis = isHoriz ? (Math.abs(prev.y - pA.y) < 1) : (Math.abs(prev.x - pA.x) < 1);
+                        if (adjMatchesAxis) {
+                            // Insert a dogleg from orig[si - 1] so the segment stays connected
+                            const idxP = out.findIndex(p => p.x === prev.x && p.y === prev.y);
+                            if (idxP >= 0) {
+                                out.splice(idxP + 1, 0, isHoriz ? { x: pA.x, y: prev.y } : { x: prev.x, y: pA.y });
+                            }
+                        }
+                    }
+                    if (si + 1 < orig.length - 1) {
+                        const next = orig[si + 2];
+                        const adjMatchesAxis = isHoriz ? (Math.abs(next.y - pB.y) < 1) : (Math.abs(next.x - pB.x) < 1);
+                        if (adjMatchesAxis) {
+                            const idxN = out.findIndex((p, idx) => idx > si && p.x === next.x && p.y === next.y);
+                            if (idxN >= 0) {
+                                out.splice(idxN, 0, isHoriz ? { x: pB.x, y: next.y } : { x: next.x, y: pB.y });
+                            }
+                        }
+                    }
+                    dw.wire.points = out;
+                } else {
+                    dw.wire.points = pts;
+                }
+            }
+            if (dx || dy) dw.moved = true;
+            render();
+            return;
         }
         if (state.panning) { state.view.x = e.clientX - state.panning.startX; state.view.y = e.clientY - state.panning.startY; render(); return; }
         if (state.drawingWire || state.hoveredTerminal || state.hoveredWirePoint) render();
@@ -3978,20 +4109,95 @@ window.addEventListener('load', () => {
     document.getElementById('btn-sim-toggle').addEventListener('click', () => state.isSimulating ? stopSimulation() : startSimulation());
     document.getElementById('btn-close-alert').addEventListener('click', () => document.getElementById('alert-banner').classList.add('hidden'));
 
+    const btnWireColor = document.getElementById('btn-wire-color');
+    const menuWireColor = document.getElementById('menu-wire-color');
+    const wireColorList = document.getElementById('wire-color-list');
+
     const updateWireSwatch = (pot) => {
         const sw = document.getElementById('wire-color-swatch');
         const ws = WIRE_STYLES[pot] || WIRE_STYLES['SIG'];
         if (sw) sw.style.background = getWireStrokeColor(ws, state.darkMode);
-    };
-    updateWireSwatch(state.activeWirePotential);
-    document.getElementById('wire-color-select').addEventListener('change', (e) => {
-        state.activeWirePotential = e.target.value; updateWireSwatch(e.target.value);
-        if (state.selectedIds.size === 1) {
-            const w = state.wires.find(x => x.id === Array.from(state.selectedIds)[0]);
-            if (w) { w.potential = e.target.value; pushHistory(); }
+        if (btnWireColor) btnWireColor.title = `Active Wire Color: ${ws.name}`;
+        if (wireColorList) {
+            wireColorList.querySelectorAll('button[data-pot]').forEach(btn => {
+                const isActive = btn.dataset.pot === pot;
+                btn.classList.toggle('bg-blue-50', isActive);
+                btn.classList.toggle('dark:bg-blue-950/60', isActive);
+                btn.classList.toggle('ring-1', isActive);
+                btn.classList.toggle('ring-blue-400/60', isActive);
+                const dot = btn.querySelector('[data-dot]');
+                const bws = WIRE_STYLES[btn.dataset.pot];
+                if (dot && bws) dot.style.background = getWireStrokeColor(bws, state.darkMode);
+            });
         }
+    };
+
+    const applyWireColor = (pot) => {
+        if (!WIRE_STYLES[pot]) return;
+        state.activeWirePotential = pot;
+        let changed = 0;
+        if (state.selectedIds.size > 0) {
+            for (const w of state.wires) {
+                if (state.selectedIds.has(w.id) && w.potential !== pot) {
+                    w.potential = pot;
+                    changed++;
+                }
+            }
+            if (changed > 0) {
+                pushHistory();
+                refreshInspectorIfOpen();
+            }
+        }
+        updateWireSwatch(pot);
+        menuWireColor.classList.add('hidden');
+        btnWireColor.setAttribute('aria-expanded', 'false');
+        showToast(changed > 0 ? `Updated ${changed} wire${changed > 1 ? 's' : ''} to ${WIRE_STYLES[pot].name}` : `Wire color: ${WIRE_STYLES[pot].name}`);
         render();
-    });
+    };
+
+    if (wireColorList) {
+        wireColorList.innerHTML = '';
+        Object.entries(WIRE_STYLES).forEach(([pot, ws]) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.pot = pot;
+            btn.className = 'w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer';
+            const dot = document.createElement('span');
+            dot.dataset.dot = '1';
+            dot.className = 'w-3.5 h-3.5 rounded-full border border-white dark:border-slate-900 ring-1 ring-slate-400/50 shrink-0';
+            dot.style.background = getWireStrokeColor(ws, state.darkMode);
+            const label = document.createElement('span');
+            label.className = 'truncate';
+            label.textContent = ws.name;
+            btn.appendChild(dot);
+            btn.appendChild(label);
+            if (ws.dash && ws.dash.length) {
+                const badge = document.createElement('span');
+                badge.className = 'ml-auto font-mono text-[9px] uppercase text-slate-400 dark:text-slate-500';
+                badge.textContent = 'dash';
+                btn.appendChild(badge);
+            }
+            btn.addEventListener('click', (ev) => { ev.stopPropagation(); applyWireColor(pot); });
+            wireColorList.appendChild(btn);
+        });
+    }
+
+    updateWireSwatch(state.activeWirePotential);
+    if (btnWireColor && menuWireColor) {
+        btnWireColor.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            updateWireSwatch(state.activeWirePotential);
+            const willOpen = menuWireColor.classList.contains('hidden');
+            menuWireColor.classList.toggle('hidden', !willOpen);
+            btnWireColor.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+        document.addEventListener('click', (ev) => {
+            if (!menuWireColor.classList.contains('hidden') && !ev.target.closest('#wire-color-wrapper')) {
+                menuWireColor.classList.add('hidden');
+                btnWireColor.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
 
     document.getElementById('btn-mob-undo').addEventListener('click', undo);
     document.getElementById('btn-mob-redo').addEventListener('click', redo);
@@ -4023,7 +4229,7 @@ window.addEventListener('load', () => {
         updateWireSwatch(state.activeWirePotential);
         render();
     };
-    document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => { setTimeout(() => updateWireSwatch(state.activeWirePotential), 0);
         const next = !state.darkMode;
         try { localStorage.setItem('ewb_theme_pref', next ? 'dark' : 'light'); } catch (e) {}
         applyTheme(next);
