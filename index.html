@@ -251,7 +251,6 @@
             </div>
             <div class="space-y-2">
                 <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Electronic Workbench</h1>
-                <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Analog, Digital, 555 Timer &amp; 7-Segment Simulator</p>
                 <p id="launch-copyright-trigger" class="text-xs font-mono text-slate-500 dark:text-slate-400 cursor-default">By Jeffry Lacanglacang &copy; 2026</p>
             </div>
             <div class="space-y-2.5">
@@ -3662,6 +3661,19 @@ function toggleResourcesDrawer() {
     if (s.classList.contains('hidden')) showResourcesDrawer(); else hideResourcesDrawer();
 }
 
+function closeAllMenusAndPopups() {
+    hideResourcesDrawer();
+    closeInspectorPanel();
+    const fileMenu = document.getElementById('menu-file');
+    if (fileMenu) fileMenu.classList.add('hidden');
+    const wireMenu = document.getElementById('menu-wire-color');
+    if (wireMenu) wireMenu.classList.add('hidden');
+    const btnWire = document.getElementById('btn-wire-color');
+    if (btnWire) btnWire.setAttribute('aria-expanded', 'false');
+    const ctxMenu = document.getElementById('canvas-context-menu');
+    if (ctxMenu) ctxMenu.classList.add('hidden');
+}
+
 function zoomAtScreenPoint(factor, sx, sy) {
     const newZoom = Math.min(3.0, Math.max(0.3, state.view.zoom * factor));
     const actual = newZoom / state.view.zoom;
@@ -3910,8 +3922,9 @@ function setupCanvasInteractions() {
         }
 
         state.selectedIds.clear();
+        closeAllMenusAndPopups();
         state.panning = { startX: e.clientX - state.view.x, startY: e.clientY - state.view.y };
-        updateFloatingActions(); refreshInspectorIfOpen(); render();
+        updateFloatingActions(); render();
     });
 
     canvas.addEventListener('pointermove', (e) => {
