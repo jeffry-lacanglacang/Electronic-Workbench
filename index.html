@@ -487,12 +487,12 @@
             <!-- DESKTOP RIGHT-CLICK CONTEXT MENU -->
             <div id="canvas-context-menu" class="hidden fixed z-50 min-w-[205px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl p-1.5 text-xs text-slate-800 dark:text-slate-100 select-none"></div>
 
-            <div class="flex absolute bottom-3 right-3 z-20 items-center bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-200 dark:border-slate-700 rounded-xl shadow-md overflow-hidden">
-                <button id="btn-mob-undo" type="button" title="Undo last action (Ctrl+Z)" aria-label="Undo last action" class="touch-target flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 disabled:opacity-40">
+            <div id="history-controls" class="hidden flex absolute bottom-3 right-3 z-20 items-center bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-slate-200 dark:border-slate-700 rounded-xl shadow-md overflow-hidden">
+                <button id="btn-mob-undo" type="button" title="Undo last action (Ctrl+Z)" aria-label="Undo last action" class="hidden touch-target flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 disabled:opacity-40">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
                 </button>
-                <div class="w-[1px] h-6 bg-slate-200 dark:bg-slate-700"></div>
-                <button id="btn-mob-redo" type="button" title="Redo last action (Ctrl+Y)" aria-label="Redo last action" class="touch-target flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 disabled:opacity-40">
+                <div id="history-divider" class="hidden w-[1px] h-6 bg-slate-200 dark:bg-slate-700"></div>
+                <button id="btn-mob-redo" type="button" title="Redo last action (Ctrl+Y)" aria-label="Redo last action" class="hidden touch-target flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 disabled:opacity-40">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 10h-10a8 8 0 00-8 8v2M21 10l-6 6m6-6l-6-6"/></svg>
                 </button>
             </div>
@@ -1328,10 +1328,22 @@ function redo() {
 }
 
 function updateHistoryButtons() {
+    const wrap = document.getElementById('history-controls');
     const undoBtn = document.getElementById('btn-mob-undo');
     const redoBtn = document.getElementById('btn-mob-redo');
-    if (undoBtn) undoBtn.disabled = state.isSimulating || state.historyIndex <= 0;
-    if (redoBtn) redoBtn.disabled = state.isSimulating || state.historyIndex >= state.history.length - 1;
+    const divider = document.getElementById('history-divider');
+    const canUndo = !state.isSimulating && state.historyIndex > 0;
+    const canRedo = !state.isSimulating && state.historyIndex < state.history.length - 1;
+    if (undoBtn) {
+        undoBtn.disabled = !canUndo;
+        undoBtn.classList.toggle('hidden', !canUndo);
+    }
+    if (redoBtn) {
+        redoBtn.disabled = !canRedo;
+        redoBtn.classList.toggle('hidden', !canRedo);
+    }
+    if (divider) divider.classList.toggle('hidden', !(canUndo && canRedo));
+    if (wrap) wrap.classList.toggle('hidden', !(canUndo || canRedo));
 }
 
 let toastTimer = null;
