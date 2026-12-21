@@ -4763,6 +4763,7 @@ function setupCanvasInteractions() {
         };
         if (state.selectedIds.size > 0) {
             addBtn('Properties...', showInspectorPanel);
+            addBtn('Rotate -90° (Shift+R)', () => rotateSelected(-90));
             addBtn('Rotate +90° (R)', () => rotateSelected(90));
             addBtn('Duplicate (Ctrl+D)', duplicateSelected);
             addBtn('Delete (Del)', deleteSelected, true);
