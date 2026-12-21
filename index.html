@@ -2390,24 +2390,119 @@ function moveWireEndpointOrthogonal(wire, ptIndex, nx, ny) {
 
 function captureTerminalWireAttachments(compIds) {
     const attachments = [];
-    const termLookup = new Map();
+    const movedTerms = [];
     for (const comp of state.components) {
         if (!compIds.has(comp.id)) continue;
         for (const t of getComponentTerminalsWorld(comp)) {
-            const k = `${t.x},${t.y}`;
-            if (!termLookup.has(k)) termLookup.set(k, []);
-            termLookup.get(k).push({ compId: comp.id, termId: t.termId });
+            movedTerms.push({ compId: comp.id, termId: t.termId, x: t.x, y: t.y });
         }
     }
+
+    const touchedWireIds = new Set();
+    const movedEndpoints = []; // { wireId, ptIndex, isStart, x, y }
+    const directMap = new Set();
+
+    // 1. Direct wire-to-terminal attachments (with <= 3px tolerance)
     for (const wire of state.wires) {
         const pts = wire.points || [];
         if (pts.length < 2) continue;
-        const sk = `${Math.round(pts[0].x)},${Math.round(pts[0].y)}`;
-        if (termLookup.has(sk)) attachments.push({ wireId: wire.id, ptIndex: 0, ...termLookup.get(sk)[0] });
-        const ei = pts.length - 1;
-        const ek = `${Math.round(pts[ei].x)},${Math.round(pts[ei].y)}`;
-        if (termLookup.has(ek)) attachments.push({ wireId: wire.id, ptIndex: ei, ...termLookup.get(ek)[0] });
+        for (const ptIndex of [0, pts.length - 1]) {
+            const ep = pts[ptIndex];
+            let best = null, bestD = 3.5;
+            for (const mt of movedTerms) {
+                const d = Math.hypot(ep.x - mt.x, ep.y - mt.y);
+                if (d < bestD) { bestD = d; best = mt; }
+            }
+            if (best) {
+                const isStart = ptIndex === 0;
+                attachments.push({
+                    kind: 'terminal',
+                    wireId: wire.id,
+                    ptIndex,
+                    isStart,
+                    compId: best.compId,
+                    termId: best.termId
+                });
+                touchedWireIds.add(wire.id);
+                movedEndpoints.push({ wireId: wire.id, isStart, x: ep.x, y: ep.y });
+                directMap.add(`${wire.id}:${isStart ? 's' : 'e'}`);
+            }
+        }
     }
+
+    // 2. Transitive wire-to-wire attachments (endpoint-to-endpoint AND T-junctions on moved segments)
+    const queue = [...touchedWireIds];
+    const seenWires = new Set(touchedWireIds);
+    while (queue.length > 0) {
+        const srcId = queue.shift();
+        const srcWire = state.wires.find(w => w.id === srcId);
+        if (!srcWire || !srcWire.points || srcWire.points.length < 2) continue;
+        const sp = srcWire.points;
+
+        for (const other of state.wires) {
+            if (other.id === srcId) continue;
+            const op = other.points || [];
+            if (op.length < 2) continue;
+            for (const ptIndex of [0, op.length - 1]) {
+                const isStart = ptIndex === 0;
+                const key = `${other.id}:${isStart ? 's' : 'e'}`;
+                if (directMap.has(key)) continue;
+                const ep = op[ptIndex];
+
+                // Check endpoint-to-endpoint against srcWire's moved endpoints
+                let matched = false;
+                for (const me of movedEndpoints) {
+                    if (me.wireId !== srcId) continue;
+                    if (Math.hypot(ep.x - me.x, ep.y - me.y) <= 3.5) {
+                        attachments.push({
+                            kind: 'wire_end',
+                            wireId: other.id,
+                            ptIndex,
+                            isStart,
+                            targetWireId: srcId,
+                            targetIsStart: me.isStart,
+                            origEnd: { x: ep.x, y: ep.y }
+                        });
+                        directMap.add(key);
+                        touchedWireIds.add(other.id);
+                        movedEndpoints.push({ wireId: other.id, isStart, x: ep.x, y: ep.y });
+                        if (!seenWires.has(other.id)) { seenWires.add(other.id); queue.push(other.id); }
+                        matched = true;
+                        break;
+                    }
+                }
+                if (matched) continue;
+
+                // Check T-junction against any segment of srcWire
+                for (let s = 0; s < sp.length - 1; s++) {
+                    const p1 = sp[s], p2 = sp[s + 1];
+                    const proj = projectPointToSegment(ep.x, ep.y, p1.x, p1.y, p2.x, p2.y);
+                    if (proj.dist <= 3.5) {
+                        const segLen = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+                        const frac = Math.hypot(proj.x - p1.x, proj.y - p1.y) / segLen;
+                        attachments.push({
+                            kind: 'wire_seg',
+                            wireId: other.id,
+                            ptIndex,
+                            isStart,
+                            targetWireId: srcId,
+                            origP1: { x: p1.x, y: p1.y },
+                            origP2: { x: p2.x, y: p2.y },
+                            origEnd: { x: ep.x, y: ep.y },
+                            segIndex: s,
+                            frac
+                        });
+                        directMap.add(key);
+                        touchedWireIds.add(other.id);
+                        movedEndpoints.push({ wireId: other.id, isStart, x: ep.x, y: ep.y });
+                        if (!seenWires.has(other.id)) { seenWires.add(other.id); queue.push(other.id); }
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
     return attachments;
 }
 
@@ -2417,20 +2512,53 @@ function applyTerminalWireAttachments(attachments, simplify = false) {
     for (const comp of state.components) {
         for (const t of getComponentTerminalsWorld(comp)) newTermPos.set(`${comp.id}:${t.termId}`, { x: t.x, y: t.y });
     }
-    const byWire = new Map();
+
+    // Pass 1: Move all direct wire-to-terminal endpoints
+    const touched = new Set();
     for (const att of attachments) {
-        if (!byWire.has(att.wireId)) byWire.set(att.wireId, []);
-        byWire.get(att.wireId).push(att);
-    }
-    for (const [wireId, wireAtts] of byWire.entries()) {
-        const wire = state.wires.find(w => w.id === wireId);
+        if (att.kind !== 'terminal') continue;
+        const wire = state.wires.find(w => w.id === att.wireId);
         if (!wire || !wire.points || wire.points.length < 2) continue;
-        for (const att of [...wireAtts].sort((a, b) => b.ptIndex - a.ptIndex)) {
-            const target = newTermPos.get(`${att.compId}:${att.termId}`);
-            if (!target) continue;
-            moveWireEndpointOrthogonal(wire, att.ptIndex === 0 ? 0 : wire.points.length - 1, target.x, target.y);
+        const target = newTermPos.get(`${att.compId}:${att.termId}`);
+        if (!target) continue;
+        moveWireEndpointOrthogonal(wire, att.isStart ? 0 : wire.points.length - 1, target.x, target.y);
+        touched.add(wire.id);
+    }
+
+    // Pass 2: Move all transitive wire-to-wire endpoints (endpoint & T-junctions)
+    for (const att of attachments) {
+        if (att.kind === 'terminal') continue;
+        const wire = state.wires.find(w => w.id === att.wireId);
+        const targetWire = state.wires.find(w => w.id === att.targetWireId);
+        if (!wire || !targetWire || !wire.points || wire.points.length < 2 || !targetWire.points || targetWire.points.length < 2) continue;
+
+        let nx = att.origEnd.x, ny = att.origEnd.y;
+        if (att.kind === 'wire_end') {
+            const tp = targetWire.points[att.targetIsStart ? 0 : targetWire.points.length - 1];
+            nx = tp.x;
+            ny = tp.y;
+        } else if (att.kind === 'wire_seg') {
+            // Project onto the closest segment of targetWire (or original index if still in range)
+            let best = null, bestD = Infinity;
+            const tp = targetWire.points;
+            for (let s = 0; s < tp.length - 1; s++) {
+                const proj = projectPointToSegment(att.origEnd.x, att.origEnd.y, tp[s].x, tp[s].y, tp[s + 1].x, tp[s + 1].y);
+                if (proj.dist < bestD) { bestD = proj.dist; best = proj; }
+            }
+            if (best) {
+                nx = Math.round(best.x);
+                ny = Math.round(best.y);
+            }
         }
-        if (simplify) wire.points = simplifyWirePoints(wire.points);
+        moveWireEndpointOrthogonal(wire, att.isStart ? 0 : wire.points.length - 1, nx, ny);
+        touched.add(wire.id);
+    }
+
+    if (simplify) {
+        for (const wid of touched) {
+            const wire = state.wires.find(w => w.id === wid);
+            if (wire) wire.points = simplifyWirePoints(wire.points);
+        }
     }
 }
 
@@ -4922,6 +5050,33 @@ function setupCanvasInteractions() {
             const origPts = JSON.parse(JSON.stringify(wireHit.wire.points));
             const startAnchored = isTermAnchored(origPts[0]);
             const endAnchored = isTermAnchored(origPts[origPts.length - 1]);
+            const linkedWires = [];
+            for (const other of state.wires) {
+                if (other.id === wireHit.wire.id) continue;
+                const op = other.points || [];
+                if (op.length < 2) continue;
+                for (const ptIdx of [0, op.length - 1]) {
+                    const ep = op[ptIdx];
+                    let attached = false;
+                    if (wireHit.hitType === 'vertex') {
+                        const vtx = origPts[wireHit.vertexIndex];
+                        if (vtx && Math.hypot(ep.x - vtx.x, ep.y - vtx.y) <= 3) attached = true;
+                    } else {
+                        const si = Math.max(0, Math.min(origPts.length - 2, wireHit.segIndex));
+                        if (distToSegment(ep.x, ep.y, origPts[si].x, origPts[si].y, origPts[si + 1].x, origPts[si + 1].y) <= 3) {
+                            attached = true;
+                        }
+                    }
+                    if (attached) {
+                        linkedWires.push({
+                            wire: other,
+                            ptIndex: ptIdx,
+                            origPoints: JSON.parse(JSON.stringify(op)),
+                            origEnd: { x: ep.x, y: ep.y }
+                        });
+                    }
+                }
+            }
             state.draggingWire = {
                 wire: wireHit.wire,
                 mode: wireHit.hitType,
@@ -4931,6 +5086,7 @@ function setupCanvasInteractions() {
                 origPoints: origPts,
                 startAnchored,
                 endAnchored,
+                linkedWires,
                 moved: false
             };
             updateFloatingActions(); refreshInspectorIfOpen(); render(); return;
@@ -5075,6 +5231,25 @@ function setupCanvasInteractions() {
                     dw.wire.points = pts;
                 }
             }
+            if (dw.linkedWires && dw.linkedWires.length > 0) {
+                let targetDx = 0, targetDy = 0, absTarget = null;
+                if (dw.mode === 'vertex') {
+                    const vi = dw.vertexIndex;
+                    absTarget = { x: snapVal(orig[vi].x + dx), y: snapVal(orig[vi].y + dy) };
+                } else {
+                    const si = Math.max(0, Math.min(orig.length - 2, dw.segIndex));
+                    const isHoriz = Math.abs(orig[si].y - orig[si + 1].y) <= Math.abs(orig[si].x - orig[si + 1].x);
+                    if (isHoriz) targetDy = dy;
+                    else targetDx = dx;
+                }
+                for (const att of dw.linkedWires) {
+                    att.wire.points = JSON.parse(JSON.stringify(att.origPoints));
+                    const nx = absTarget ? absTarget.x : att.origEnd.x + targetDx;
+                    const ny = absTarget ? absTarget.y : att.origEnd.y + targetDy;
+                    const endIdx = att.ptIndex === 0 ? 0 : att.wire.points.length - 1;
+                    moveWireEndpointOrthogonal(att.wire, endIdx, nx, ny);
+                }
+            }
             if (dx || dy) dw.moved = true;
             render();
             return;
@@ -5098,8 +5273,8 @@ function setupCanvasInteractions() {
             activeMomentaryComp.closed = (d.switchType === 'momentary_nc');
             activeMomentaryComp = null; state.needsSimRender = true; stepSimulation(0.016); render();
         }
-        if (state.draggingComp) { if (state.draggingComp.moved) pushHistory(); state.draggingComp = null; render(); }
-        if (state.draggingWire) { if (state.draggingWire.moved) { state.draggingWire.wire.points = simplifyWirePoints(state.draggingWire.wire.points); pushHistory(); } state.draggingWire = null; render(); }
+        if (state.draggingComp) { if (state.draggingComp.moved) { for (const wid of state.draggingComp.initWires.keys()) { const w = state.wires.find(x => x.id === wid); if (w) w.points = simplifyWirePoints(w.points); } pushHistory(); } state.draggingComp = null; render(); }
+        if (state.draggingWire) { if (state.draggingWire.moved) { state.draggingWire.wire.points = simplifyWirePoints(state.draggingWire.wire.points); if (state.draggingWire.linkedWires) { for (const att of state.draggingWire.linkedWires) att.wire.points = simplifyWirePoints(att.wire.points); } pushHistory(); } state.draggingWire = null; render(); }
         state.panning = null;
     };
     canvas.addEventListener('pointerup', onUp);
