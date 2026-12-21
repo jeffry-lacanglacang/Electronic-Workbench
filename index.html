@@ -2639,39 +2639,160 @@ function getConnectedPinNotes(ardComp) {
         }
         return false;
     };
+    const isInputComp = (odef) => !!(
+        (odef.isSwitch && !odef.isFuse) || odef.isSensor || odef.isDip4 ||
+        odef.passiveKind === 'pot' || odef.passiveKind === 'ldr'
+    );
+    const isAnalogInputComp = (odef) => !!(odef.passiveKind === 'pot' || odef.passiveKind === 'ldr');
+    const isOutputComp = (odef) => !!(
+        odef.isLed || odef.isRgbLed || odef.isLedBar || odef.isLedStrip ||
+        odef.isTrafficLight || odef.isRelay || odef.isBuzzer || odef.isSpeaker ||
+        odef.isLamp || odef.isMotor || odef.is7Seg || odef.is7SegLarge12v ||
+        odef.isClockColon || odef.isAmPm12v || odef.isLcd16x2 || odef.isTransistor
+    );
+    const isPassThrough = (oc, odef) => !!(
+        odef.passiveKind === 'resistor' || (odef.isFuse && oc.closed !== false)
+    );
+    const isPowerSource = (odef) => !!(
+        odef.isSource && (odef.sourceKind === 'vcc' || odef.sourceKind === 'gnd' || odef.sourceKind === 'dc')
+    );
+    const netTouchesPowerRail = (seedWires) => {
+        const seen = new Set(seedWires.map(w => w.id));
+        const q = [...seedWires];
+        while (q.length) {
+            const cw = q.shift();
+            for (const sc of state.components) {
+                const sdef = CATALOG[sc.type];
+                if (!sdef || !isPowerSource(sdef)) continue;
+                for (const st of getComponentTerminalsWorld(sc)) {
+                    if (isWireTouchingPt(cw, st.x, st.y)) return sdef.sourceKind;
+                }
+            }
+            for (const ow of state.wires) {
+                if (seen.has(ow.id)) continue;
+                const owEnds = [ow.points[0], ow.points[ow.points.length - 1]];
+                const cwEnds = [cw.points[0], cw.points[cw.points.length - 1]];
+                if (owEnds.some(p => isWireTouchingPt(cw, p.x, p.y)) ||
+                    cwEnds.some(p => isWireTouchingPt(ow, p.x, p.y))) {
+                    seen.add(ow.id);
+                    q.push(ow);
+                }
+            }
+        }
+        return null;
+    };
+    const sanitizeMacro = (raw) => String(raw || '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+
+    const usedMacros = new Set();
     const ardTerms = getComponentTerminalsWorld(ardComp);
     for (const term of ardTerms) {
         if (!/^(D\d+|A\d+)$/.test(term.termId)) continue;
         const startWires = state.wires.filter(w => isWireTouchingPt(w, term.x, term.y));
         if (!startWires.length) continue;
-        // BFS over touching wires to find other component terminals on the same net
-        const visited = new Set(startWires.map(w => w.id));
+
+        // BFS over touching wires, hopping across series resistors/fuses while stopping at VCC/GND rails
+        const visitedWires = new Set(startWires.map(w => w.id));
+        const visitedPass = new Set();
         const queue = [...startWires];
         const attached = new Set();
+        const items = [];
+        const seenKeys = new Set();
+        const viaParts = [];
+
         while (queue.length) {
             const cw = queue.shift();
             for (const ow of state.wires) {
-                if (visited.has(ow.id)) continue;
+                if (visitedWires.has(ow.id)) continue;
                 const owEnds = [ow.points[0], ow.points[ow.points.length - 1]];
                 const cwEnds = [cw.points[0], cw.points[cw.points.length - 1]];
                 const hits = owEnds.some(p => isWireTouchingPt(cw, p.x, p.y)) ||
                              cwEnds.some(p => isWireTouchingPt(ow, p.x, p.y));
-                if (hits) { visited.add(ow.id); queue.push(ow); }
+                if (hits) { visitedWires.add(ow.id); queue.push(ow); }
             }
             for (const oc of state.components) {
                 if (oc.id === ardComp.id) continue;
                 const odef = CATALOG[oc.type];
                 if (!odef || odef.isLabel) continue;
-                for (const ot of getComponentTerminalsWorld(oc)) {
-                    if (isWireTouchingPt(cw, ot.x, ot.y)) {
-                        attached.add(`${oc.tag || odef.defaultTag}.${ot.termId}${oc.comment ? ' (' + oc.comment + ')' : ''}`);
+                const terms = getComponentTerminalsWorld(oc);
+                for (const ot of terms) {
+                    if (!isWireTouchingPt(cw, ot.x, ot.y)) continue;
+                    // Stop traversal at power rails so unrelated components sharing VCC/GND aren't pulled in
+                    if (isPowerSource(odef)) {
+                        attached.add(`${oc.tag || odef.defaultTag}.${ot.termId}`);
+                        continue;
+                    }
+                    // Hop across series resistors / closed fuses if the opposite net isn't a hard power rail
+                    if (isPassThrough(oc, odef) && !visitedPass.has(oc.id)) {
+                        const otherTerms = terms.filter(t => t.termId !== ot.termId);
+                        let handledPass = false;
+                        for (const opp of otherTerms) {
+                            const oppWires = state.wires.filter(w => !visitedWires.has(w.id) && isWireTouchingPt(w, opp.x, opp.y));
+                            if (!oppWires.length) continue;
+                            const railKind = netTouchesPowerRail(oppWires);
+                            if (railKind) {
+                                attached.add(`${oc.tag || odef.defaultTag} (${railKind === 'gnd' ? 'pull-down' : 'pull-up'})`);
+                                handledPass = true;
+                                continue;
+                            }
+                            visitedPass.add(oc.id);
+                            viaParts.push(oc.tag || odef.defaultTag);
+                            for (const nw of oppWires) {
+                                visitedWires.add(nw.id);
+                                queue.push(nw);
+                            }
+                            handledPass = true;
+                        }
+                        if (handledPass) continue;
+                    }
+                    if (!isPassThrough(oc, odef)) {
+                        const label = `${oc.tag || odef.defaultTag}.${ot.termId}${oc.comment ? ' (' + oc.comment + ')' : ''}`;
+                        attached.add(label);
+                    } else if (!visitedPass.has(oc.id)) {
+                        attached.add(`${oc.tag || odef.defaultTag}.${ot.termId}`);
+                    }
+                    const k = `${oc.id}:${ot.termId}`;
+                    if (!seenKeys.has(k)) {
+                        seenKeys.add(k);
+                        items.push({ comp: oc, def: odef, termId: ot.termId });
                     }
                 }
             }
         }
-        if (attached.size) {
-            notes.push({ pin: term.termId, targets: Array.from(attached).slice(0, 3).join(', ') });
-        }
+        if (!attached.size) continue;
+
+        const hasInput = items.some(it => isInputComp(it.def));
+        const hasOutput = items.some(it => isOutputComp(it.def));
+        const isAnalog = /^A\d+$/.test(term.termId) && items.some(it => isAnalogInputComp(it.def));
+        const direction = (hasInput && !hasOutput) ? 'INPUT' : 'OUTPUT';
+        const arduinoPin = /^D\d+$/.test(term.termId) ? term.termId.slice(1) : term.termId;
+
+        const primary =
+            items.find(it => isOutputComp(it.def) || isInputComp(it.def)) ||
+            items.find(it => !isPassThrough(it.comp, it.def) && !isPowerSource(it.def)) ||
+            items[0];
+        const baseTag = sanitizeMacro(primary?.comp?.tag || primary?.def?.defaultTag || term.termId);
+        const multiPinComp = primary && (
+            primary.def.isTrafficLight || primary.def.isRgbLed || primary.def.isLedBar ||
+            primary.def.isDip4 || primary.def.isLcd16x2 || primary.def.isRF
+        );
+        let macroName = `PIN_${baseTag || term.termId}${multiPinComp ? '_' + sanitizeMacro(primary.termId) : ''}`;
+        if (usedMacros.has(macroName)) macroName = `${macroName}_${term.termId}`;
+        usedMacros.add(macroName);
+
+        const targetList = Array.from(attached).slice(0, 3).join(', ');
+        const targets = viaParts.length ? `${targetList} (via ${[...new Set(viaParts)].join(', ')})` : targetList;
+
+        notes.push({
+            pin: term.termId,
+            arduinoPin,
+            macroName,
+            direction,
+            isAnalog,
+            targets
+        });
     }
     return notes;
 }
@@ -2686,7 +2807,14 @@ function generateArduinoSketch(ardComp, overrideMode, overrideFreq, overrideBuzz
     const buzzerSec = Math.max(1, Math.min(15, parseFloat(overrideBuzzerSec ?? comp.buzzerSec ?? 5.0) || 5.0));
     const dateStr = new Date().toISOString().slice(0, 10);
     const safeTag = (comp.tag || 'UNO1').replace(/[^A-Za-z0-9_-]/g, '');
-    const pinNotes = getConnectedPinNotes(comp);
+    const sanitizeComment = (s) => String(s || '')
+        .replace(/\*\//g, '* /')
+        .replace(/[\r\n]+/g, ' ')
+        .trim();
+    const pinNotes = getConnectedPinNotes(comp).map(n => ({
+        ...n,
+        targets: sanitizeComment(n.targets)
+    }));
     const pinMapLines = pinNotes.length
         ? pinNotes.map(n => ` *   ${n.pin.padEnd(3)} -> ${n.targets}`).join('\n')
         : ' *   (No external wires traced from digital/analog pins)';
@@ -2940,7 +3068,26 @@ void loop() {
 `;
     } else {
         slug = mode === 'rf_tx' ? 'rf-ws2812b' : 'custom-sketch';
-        const initLines = pinNotes.map(n => `  pinMode(${n.pin}, OUTPUT); // ${n.targets}`).join('\n') || '  pinMode(LED_BUILTIN, OUTPUT);';
+        const hasPins = pinNotes.length > 0;
+        const maxMacroLen = hasPins ? Math.max(...pinNotes.map(n => n.macroName.length)) : 7;
+        const defineLines = hasPins
+            ? pinNotes.map(n => `#define ${n.macroName.padEnd(maxMacroLen)} ${String(n.arduinoPin).padEnd(3)} // ${n.direction.padEnd(6)} -> ${n.targets}`).join('\n')
+            : '#define PIN_LED LED_BUILTIN // OUTPUT (no external pins traced)';
+        const initLines = hasPins
+            ? pinNotes.map(n => `  pinMode(${n.macroName}, ${n.direction});`).join('\n')
+            : '  pinMode(PIN_LED, OUTPUT);';
+        const inputNotes = pinNotes.filter(n => n.direction === 'INPUT');
+        const outputNotes = pinNotes.filter(n => n.direction === 'OUTPUT');
+        const readHints = inputNotes.length
+            ? inputNotes.map(n => n.isAnalog
+                ? `  // int val_${n.pin.toLowerCase()} = analogRead(${n.macroName});`
+                : `  // bool val_${n.pin.toLowerCase()} = digitalRead(${n.macroName});`).join('\n')
+            : '';
+        const writeHints = outputNotes.length
+            ? outputNotes.map(n => `  // digitalWrite(${n.macroName}, HIGH);`).join('\n')
+            : '';
+        const loopBody = [readHints, writeHints, '  // Add your custom control logic here.', '  delay(100);']
+            .filter(Boolean).join('\n');
         code = `/*
  * ${boardName} (${safeTag}) — Mode: ${mode}
  * Generated by Electronic Workbench Simulator (${dateStr})
@@ -2949,6 +3096,9 @@ void loop() {
 ${pinMapLines}
  */
 
+// --- Auto-Detected Pin Definitions ---
+${defineLines}
+
 void setup() {
   Serial.begin(115200);
 ${initLines}
@@ -2956,8 +3106,7 @@ ${initLines}
 }
 
 void loop() {
-  // Add your custom control logic here.
-  delay(100);
+${loopBody}
 }
 `;
     }
