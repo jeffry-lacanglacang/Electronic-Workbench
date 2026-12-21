@@ -1372,6 +1372,15 @@ const CATALOG = {
             { id: 'SIG', label: 'SIG', x: 0,   y: 110 }
         ]
     },
+    'disp_ampm_12v': {
+        cat: 'displays', name: '12V AM/PM Indicator', defaultTag: 'AP1', width: 80, height: 220,
+        isAmPm12v: true, defaultColor: '#ef4444',
+        terminals: [
+            { id: '12V', label: '12V', x: -20, y: -110 },
+            { id: 'GND', label: 'GND', x: 20,  y: -110 },
+            { id: 'SIG', label: 'SIG', x: 0,   y: 110 }
+        ]
+    },
     'lcd_16x2': {
         cat: 'displays', name: '16×2 Character LCD', defaultTag: 'LCD1', width: 200, height: 100,
         isLcd16x2: true,
@@ -2089,75 +2098,85 @@ function buildTemplate(key) {
                 makeComp('disp_colon_12v',   'COL1', 810,  280, { color: '#ef4444' }),
                 makeComp('disp_7seg_12v_lg', 'DIG3', 920,  280, { color: '#ef4444', digitSlot: 'M1' }),
                 makeComp('disp_7seg_12v_lg', 'DIG4', 1060, 280, { color: '#ef4444', digitSlot: 'M2' }),
+                makeComp('disp_ampm_12v',    'AP1',  1180, 280, { color: '#ef4444' }),
                 // Gate Current-Limiting Resistors (220Ω) protecting Arduino GPIO pins
                 makeComp('resistor', 'R1', 530,  480, { value: 220 }),
                 makeComp('resistor', 'R2', 670,  480, { value: 220 }),
                 makeComp('resistor', 'R5', 780,  480, { value: 220 }),
                 makeComp('resistor', 'R3', 890,  480, { value: 220 }),
                 makeComp('resistor', 'R4', 1030, 480, { value: 220 }),
+                makeComp('resistor', 'R6', 1150, 480, { value: 220 }),
                 // Low-Side N-MOSFET Drivers (IRF540) handling full 12V display current
                 makeComp('nmos', 'M1', 560,  580),
                 makeComp('nmos', 'M2', 700,  580),
                 makeComp('nmos', 'M5', 810,  580),
                 makeComp('nmos', 'M3', 920,  580),
                 makeComp('nmos', 'M4', 1060, 580),
-                // Time-Set & Reset Tactile Buttons (aligned cleanly below driver stage)
+                makeComp('nmos', 'M6', 1180, 580),
+                // Time-Set, Reset & 12/24H Format Tactile Buttons (aligned cleanly below driver stage)
                 makeComp('tact_switch', 'BTN_HR',  560, 700, { comment: 'HR +' }),
                 makeComp('tact_switch', 'BTN_MIN', 700, 700, { comment: 'MIN +' }),
-                makeComp('tact_switch', 'BTN_RST', 840, 700, { comment: 'RESET' })
+                makeComp('tact_switch', 'BTN_RST', 840, 700, { comment: 'RESET' }),
+                makeComp('tact_switch', 'BTN_FMT', 980, 700, { comment: '12/24H' })
             ],
             wires: [
                 // PSU1 +12V -> Fuse F1 -> Protected +12V Bus (y = 60)
                 makeWire('VCC',  [[60, 140], [60, 60], [120, 60]]),
-                makeWire('VCC',  [[200, 60], [1040, 60]]),
+                makeWire('VCC',  [[200, 60], [1160, 60]]),
                 // Protected +12V -> Reverse-Polarity Diode D1 -> Arduino VIN
                 makeWire('VCC',  [[200, 60], [200, 180], [140, 180], [140, 220], [160, 220]]),
-                // Protected +12V -> All 4 Large Displays + Colon
+                // Protected +12V -> All 4 Large Displays + Colon + AM/PM Indicator
                 makeWire('VCC',  [[540, 60], [540, 170]]),
                 makeWire('VCC',  [[680, 60], [680, 170]]),
                 makeWire('VCC',  [[790, 60], [790, 170]]),
                 makeWire('VCC',  [[900, 60], [900, 170]]),
                 makeWire('VCC',  [[1040, 60], [1040, 170]]),
+                makeWire('VCC',  [[1160, 60], [1160, 170]]),
 
                 // PSU1 GND -> Common GND Bus (y = 140) -> Bulk Cap C1, Arduino GND, Displays GND
-                makeWire('GND',  [[100, 140], [1080, 140]]),
+                makeWire('GND',  [[100, 140], [1200, 140]]),
                 makeWire('GND',  [[100, 140], [100, 280], [240, 280]]),
                 makeWire('GND',  [[580, 140], [580, 170]]),
                 makeWire('GND',  [[720, 140], [720, 170]]),
                 makeWire('GND',  [[830, 140], [830, 170]]),
                 makeWire('GND',  [[940, 140], [940, 170]]),
                 makeWire('GND',  [[1080, 140], [1080, 170]]),
+                makeWire('GND',  [[1200, 140], [1200, 170]]),
 
                 // Low-Side MOSFET Source Return Bus (y = 620) -> PSU1 GND
-                makeWire('GND',  [[100, 280], [100, 620], [1070, 620]]),
+                makeWire('GND',  [[100, 280], [100, 620], [1190, 620]]),
 
-                // Arduino GPIO (D10..D6) -> 220Ω Gate Resistors (R1..R5) via isolated lanes (no crossing R2.1 at y=440!)
-                makeWire('DATA', [[400, 280], [490, 280], [490, 400], [530, 400], [530, 440]]), // D10 -> R1 (DIG1)
-                makeWire('DATA', [[400, 300], [470, 300], [470, 410], [670, 410], [670, 440]]), // D9  -> R2 (DIG2)
-                makeWire('CLK',  [[400, 360], [410, 360], [410, 420], [780, 420], [780, 440]]), // D6  -> R5 (COL1 - 1Hz blink)
-                makeWire('DATA', [[400, 320], [450, 320], [450, 430], [890, 430], [890, 440]]), // D8  -> R3 (DIG3)
-                makeWire('DATA', [[400, 340], [430, 340], [430, 450], [1030, 450], [1030, 440]]), // D7 -> R4 (DIG4)
+                // Arduino GPIO (D10..D5) -> 220Ω Gate Resistors (R1..R6) via isolated lanes (no crossing R1..R6 at y=440!)
+                makeWire('DATA', [[400, 280], [490, 280], [490, 400], [530, 400], [530, 440]]),   // D10 -> R1 (DIG1)
+                makeWire('DATA', [[400, 300], [470, 300], [470, 410], [670, 410], [670, 440]]),   // D9  -> R2 (DIG2)
+                makeWire('CLK',  [[400, 360], [410, 360], [410, 420], [780, 420], [780, 440]]),   // D6  -> R5 (COL1 - 1Hz blink)
+                makeWire('DATA', [[400, 320], [450, 320], [450, 430], [890, 430], [890, 440]]),   // D8  -> R3 (DIG3)
+                makeWire('DATA', [[400, 380], [420, 380], [420, 435], [1150, 435], [1150, 440]]), // D5  -> R6 (AP1 - AM/PM)
+                makeWire('DATA', [[400, 340], [430, 340], [430, 450], [1030, 450], [1030, 440]]), // D7  -> R4 (DIG4)
 
-                // Gate Resistors (R1..R5) -> MOSFET Gates (M1..M5)
+                // Gate Resistors (R1..R6) -> MOSFET Gates (M1..M6)
                 makeWire('SIG',  [[530, 520],  [530, 580]]),
                 makeWire('SIG',  [[670, 520],  [670, 580]]),
                 makeWire('CLK',  [[780, 520],  [780, 580]]),
                 makeWire('SIG',  [[890, 520],  [890, 580]]),
                 makeWire('SIG',  [[1030, 520], [1030, 580]]),
+                makeWire('SIG',  [[1150, 520], [1150, 580]]),
 
-                // MOSFET Drains (M1..M5) -> Display SINK/DATA Pins (low-side 12V switching!)
+                // MOSFET Drains (M1..M6) -> Display SINK/DATA Pins (low-side 12V switching!)
                 makeWire('OUT',  [[570, 540],  [570, 390],  [560, 390]]),
                 makeWire('OUT',  [[710, 540],  [710, 390],  [700, 390]]),
                 makeWire('CLK',  [[820, 540],  [820, 390],  [810, 390]]),
                 makeWire('OUT',  [[930, 540],  [930, 390],  [920, 390]]),
                 makeWire('OUT',  [[1070, 540], [1070, 390], [1060, 390]]),
+                makeWire('OUT',  [[1190, 540], [1190, 390], [1180, 390]]),
 
-                // Arduino 5V Rail -> Time-Set / Reset Buttons (BTN_HR, BTN_MIN, BTN_RST)
-                makeWire('VCC',  [[240, 240], [80, 240], [80, 660], [840, 660]]),
-                // Button Return Signals -> Arduino A0 (HR+), A1 (MIN+), A2 (RESET)
+                // Arduino 5V Rail -> Time-Set / Reset / 12-24H Buttons (BTN_HR, BTN_MIN, BTN_RST, BTN_FMT)
+                makeWire('VCC',  [[240, 240], [80, 240], [80, 660], [980, 660]]),
+                // Button Return Signals -> Arduino A0 (HR+), A1 (MIN+), A2 (RESET), A3 (12/24H)
                 makeWire('SIG',  [[560, 740], [560, 760], [60, 760], [60, 320], [240, 320]]),
                 makeWire('SIG',  [[700, 740], [700, 780], [40, 780], [40, 340], [240, 340]]),
-                makeWire('SIG',  [[840, 740], [840, 800], [20, 800], [20, 360], [240, 360]])
+                makeWire('SIG',  [[840, 740], [840, 800], [20, 800], [20, 360], [240, 360]]),
+                makeWire('SIG',  [[980, 740], [980, 820], [0,  820], [0,  380], [240, 380]])
             ]
         };
     }
@@ -3532,39 +3551,49 @@ function stepSimulation(dt) {
                 } else if (mode === 'clock_12v') {
                     if (!rt.clockState) {
                         const now = new Date();
+                        const hh0 = now.getHours();
+                        const disp0 = (hh0 % 12) || 12;
                         rt.clockState = {
-                            h1: Math.floor(now.getHours() / 10),
-                            h2: now.getHours() % 10,
+                            is24h: false,
+                            isPm: hh0 >= 12,
+                            h1: Math.floor(disp0 / 10),
+                            h2: disp0 % 10,
                             m1: Math.floor(now.getMinutes() / 10),
                             m2: now.getMinutes() % 10,
-                            totalSec: now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000,
+                            totalSec: hh0 * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000,
                             sec: now.getSeconds(),
                             colonOn: now.getMilliseconds() < 500,
                             prevHr: false,
                             prevMin: false,
-                            prevRst: false
+                            prevRst: false,
+                            prevFmt: false
                         };
                     }
                     const cs = rt.clockState;
                     const hrBtn  = (getNetV(tMap['A0']) ?? 0) > 1.8;
                     const minBtn = (getNetV(tMap['A1']) ?? 0) > 1.8;
                     const rstBtn = (getNetV(tMap['A2']) ?? 0) > 1.8;
+                    const fmtBtn = (getNetV(tMap['A3']) ?? 0) > 1.8;
 
                     if (pass === 0) {
                         cs.totalSec = (cs.totalSec + safeDt) % 86400;
                         if (hrBtn && !cs.prevHr) cs.totalSec = (cs.totalSec + 3600) % 86400;
                         if (minBtn && !cs.prevMin) cs.totalSec = (cs.totalSec + 60) % 86400;
-                        if (rstBtn && !cs.prevRst) cs.totalSec = 0; // Reset time to 00:00:00
+                        if (rstBtn && !cs.prevRst) cs.totalSec = 0; // Reset time to 00:00:00 (12:00 AM)
+                        if (fmtBtn && !cs.prevFmt) cs.is24h = !cs.is24h; // Toggle 12H / 24H format
                         cs.prevHr = hrBtn;
                         cs.prevMin = minBtn;
                         cs.prevRst = rstBtn;
+                        cs.prevFmt = fmtBtn;
 
                         const whole = Math.floor(cs.totalSec);
                         const hh = Math.floor(whole / 3600) % 24;
                         const mm = Math.floor((whole % 3600) / 60);
                         const ss = whole % 60;
-                        cs.h1 = Math.floor(hh / 10);
-                        cs.h2 = hh % 10;
+                        const dispH = cs.is24h ? hh : ((hh % 12) || 12);
+                        cs.isPm = hh >= 12;
+                        cs.h1 = Math.floor(dispH / 10);
+                        cs.h2 = dispH % 10;
                         cs.m1 = Math.floor(mm / 10);
                         cs.m2 = mm % 10;
                         cs.sec = ss;
@@ -3578,6 +3607,7 @@ function stepSimulation(dt) {
                     driveNet(tMap['D8'],  5, 2); // Enable DIG3 (Minute Tens)
                     driveNet(tMap['D7'],  5, 2); // Enable DIG4 (Minute Ones)
                     driveNet(tMap['D6'],  cs.colonOn ? 5 : 0, 2); // 1Hz Blinking Colon (Seconds)
+                    driveNet(tMap['D5'],  cs.is24h ? 0 : 5, 2);   // Enable AP1 (AM/PM) in 12H mode only
                 } else {
                     s.d13 = false;
                 }
@@ -4703,6 +4733,65 @@ function drawComponent(ctx, comp, isSelected) {
             ctx.lineTo(t.x, Math.sign(t.y) * hh);
             ctx.stroke();
         }
+    } else if (def.isAmPm12v) {
+        const hw = def.width / 2 - 6, hh = def.height / 2 - 8;
+        ctx.fillStyle = '#090d16';
+        ctx.strokeStyle = isDark ? '#475569' : '#334155';
+        roundRectPath(ctx, -hw, -hh, hw * 2, hh * 2, 10); ctx.fill(); ctx.stroke();
+        const color = comp.color || def.defaultColor || '#ef4444';
+        const v12 = getTermVoltage(comp, '12V') ?? 0;
+        const vgnd = getTermVoltage(comp, 'GND') ?? 0;
+        const vsig = getTermVoltage(comp, 'SIG');
+        const powered = state.isSimulating && (v12 - vgnd) >= 9.0;
+        const cs = state.simRuntime.clockState;
+        const enabled = powered && vsig !== null && (vsig < 0.8 || vsig > 1.8) && (!cs || !cs.is24h);
+        const amLit = enabled && cs && !cs.isPm;
+        const pmLit = enabled && cs && cs.isPm;
+        const dimColor = isDark ? 'rgba(51, 65, 85, 0.38)' : 'rgba(148, 163, 184, 0.38)';
+        const drawLabel = (txt, y, lit, dotColor) => {
+            ctx.save();
+            ctx.font = 'bold 24px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            if (lit) {
+                ctx.shadowColor = dotColor;
+                ctx.shadowBlur = 14;
+                ctx.fillStyle = dotColor;
+            } else {
+                ctx.fillStyle = dimColor;
+            }
+            ctx.fillText(txt, 0, y);
+            ctx.restore();
+        };
+        drawLabel('AM', -42, amLit, color);
+        drawLabel('PM',  42, pmLit, color);
+        // Subtle 24H indicator badge when in 24-hour mode
+        ctx.save();
+        ctx.font = 'bold 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (powered && cs && cs.is24h) {
+            ctx.fillStyle = '#38bdf8';
+            ctx.shadowColor = '#38bdf8';
+            ctx.shadowBlur = 6;
+            ctx.fillText('24H', 0, 0);
+        } else {
+            ctx.fillStyle = dimColor;
+            ctx.fillText('12H', 0, 0);
+        }
+        ctx.restore();
+        // Terminal leads
+        ctx.strokeStyle = strokeMain;
+        for (const t of def.terminals) {
+            ctx.beginPath();
+            ctx.moveTo(t.x, t.y);
+            ctx.lineTo(t.x, Math.sign(t.y) * hh);
+            ctx.stroke();
+        }
+        ctx.fillStyle = powered ? '#22c55e' : strokeMuted;
+        ctx.font = 'bold 8px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('12V', 0, hh - 10);
     } else if (def.isLcd16x2) {
         const hw = def.width / 2 - 12, hh = def.height / 2 - 8;
         const powered = state.isSimulating && state.simRuntime.icState[comp.id]?.powered;
@@ -4872,7 +4961,7 @@ function drawComponent(ctx, comp, isSelected) {
         };
 
         const tagColor = isDark ? '#93c5fd' : '#1e40af';
-        const isTopCentered = def.isArduino || def.isRF || def.isCustomPCB || def.isLedStrip || def.isLcd16x2 || def.is555 || def.isIC || def.isRelay || def.is7Seg || def.is7SegLarge12v || def.isClockColon || def.isScope || def.isHorn || def.isWallPsu || def.isSwitchingPsu || def.isTrafficLight || def.isSensor;
+        const isTopCentered = def.isArduino || def.isRF || def.isCustomPCB || def.isLedStrip || def.isLcd16x2 || def.is555 || def.isIC || def.isRelay || def.is7Seg || def.is7SegLarge12v || def.isClockColon || def.isAmPm12v || def.isScope || def.isHorn || def.isWallPsu || def.isSwitchingPsu || def.isTrafficLight || def.isSensor;
         const rot = ((comp.rotation || 0) % 180 + 180) % 180;
         const halfW = (rot === 0 ? def.width : def.height) / 2;
         const halfH = (rot === 0 ? def.height : def.width) / 2;
@@ -5218,6 +5307,7 @@ const DEFAULT_PART_SPECS = {
     disp_7seg_ca:    { partCode: '5161BS (CA)', voltageRating: '2.0V/seg', currentRating: '20mA/seg', pkg: '10-Pin THT' },
     disp_7seg_12v_lg:{ partCode: '4-Inch 12V 7-Seg Module', voltageRating: '12V DC', currentRating: '150mA', pkg: 'Panel Module' },
     disp_colon_12v:  { partCode: '12V Dual-LED Colon', voltageRating: '12V DC', currentRating: '40mA', pkg: 'Panel Module' },
+    disp_ampm_12v:   { partCode: '12V LED AM/PM Module', voltageRating: '12V DC', currentRating: '40mA', pkg: 'Panel Module' },
     lcd_16x2:        { partCode: 'HD44780 16×2 LCD', voltageRating: '5V DC', currentRating: '120mA', pkg: '16-Pin Module' },
     tact_switch:     { partCode: '6×6×5mm Tact Switch', voltageRating: '12V DC', currentRating: '50mA', pkg: '4-Pin THT' },
     rocker_switch:   { partCode: 'KCD1 SPST Rocker', voltageRating: '250VAC / 12VDC', currentRating: '6A', pkg: 'Panel Mount' },
@@ -5339,7 +5429,7 @@ function populateInspector() {
             document.getElementById('prop-freq').value = comp.freq ?? 1.0;
             document.getElementById('prop-amp').value = comp.value ?? def.defaultValue ?? 5;
         }
-        if (def.isLed || def.is7Seg || def.is7SegLarge12v || def.isClockColon || def.isLedBar) {
+        if (def.isLed || def.is7Seg || def.is7SegLarge12v || def.isClockColon || def.isAmPm12v || def.isLedBar) {
             document.getElementById('prop-color-group').classList.remove('hidden');
         }
         if (def.isSwitch) {
@@ -5382,7 +5472,7 @@ function applyInspectorChanges() {
                 c.freq = Math.max(0.1, parseFloat(document.getElementById('prop-freq').value) || 1.0);
                 c.value = parseFloat(document.getElementById('prop-amp').value) || 5;
             }
-            if (def.isLed || def.is7Seg || def.is7SegLarge12v || def.isClockColon || def.isLedBar) c.color = state.inspectorDraft.color;
+            if (def.isLed || def.is7Seg || def.is7SegLarge12v || def.isClockColon || def.isAmPm12v || def.isLedBar) c.color = state.inspectorDraft.color;
             if (def.isSwitch) c.closed = document.getElementById('prop-latched').checked;
             if (!def.isLabel) {
                 c.partCode = document.getElementById('prop-part-code').value.trim();
@@ -5417,6 +5507,7 @@ function getSymbolMiniIcon(type) {
     if (def.is555) return svg('text-indigo-500', `<rect x="8" y="6" width="28" height="24" rx="3" fill="currentColor" fill-opacity="0.12"/><path d="M2 11h6M2 18h6M2 25h6M36 11h6M36 18h6M36 25h6"/><text x="22" y="21" font-size="8" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold" font-family="monospace">555</text>`);
     if (def.is7SegLarge12v) return svg('text-red-500', `<rect x="10" y="2" width="24" height="32" rx="3" fill="#0f172a" stroke="#475569"/><path d="M16 7h12M28 8v9M28 19v9M16 29h12M16 19v9M16 8v9M16 18h12" stroke="currentColor" stroke-width="2.6"/><text x="22" y="33" font-size="4.5" text-anchor="middle" fill="#22c55e" stroke="none" font-weight="bold" font-family="monospace">12V</text>`);
     if (def.isClockColon) return svg('text-red-500', `<rect x="14" y="2" width="16" height="32" rx="3" fill="#0f172a" stroke="#475569"/><circle cx="22" cy="12" r="3" fill="currentColor" stroke="none"/><circle cx="22" cy="24" r="3" fill="currentColor" stroke="none"/>`);
+    if (def.isAmPm12v) return svg('text-red-500', `<rect x="11" y="2" width="22" height="32" rx="3" fill="#0f172a" stroke="#475569"/><text x="22" y="14" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold" font-family="monospace">AM</text><text x="22" y="26" font-size="7" text-anchor="middle" fill="#64748b" stroke="none" font-weight="bold" font-family="monospace">PM</text>`);
     if (def.is7Seg) return svg('text-red-500', `<rect x="12" y="4" width="20" height="28" rx="3" fill="#0f172a"/><path d="M17 9h10M27 10v7M27 19v7M17 27h10M17 19v7M17 10v7M17 18h10" stroke="currentColor" stroke-width="2"/>`);
     if (def.isIC) return svg('text-sky-500', `<rect x="9" y="5" width="26" height="26" rx="3" fill="currentColor" fill-opacity="0.12"/><path d="M3 10h6M3 18h6M3 26h6M35 10h6M35 18h6M35 26h6"/><text x="22" y="21" font-size="6.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold" font-family="monospace">${def.icKind.toUpperCase()}</text>`);
     if (def.isGate) return svg('text-emerald-500', `<path d="M3 12h8M3 24h8M33 18h8"/><rect x="11" y="9" width="22" height="18" rx="3" fill="currentColor" fill-opacity="0.12"/><text x="22" y="20" font-size="6.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold" font-family="monospace">${def.gateKind}</text>`);
