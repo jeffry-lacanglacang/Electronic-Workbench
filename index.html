@@ -362,6 +362,10 @@
                         <span>7. Basketball Scoreboard (Full)</span>
                         <span class="font-mono text-[10px] opacity-75">RF</span>
                     </button>
+                    <button type="button" data-template="traffic_control" class="tpl-btn touch-target w-full flex items-center justify-between text-left px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50/70 dark:bg-blue-950/50 text-blue-900 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900/60">
+                        <span>8. Single-Lane Traffic Control</span>
+                        <span class="font-mono text-[10px] opacity-75">5s</span>
+                    </button>
 
                     <div class="border-t border-slate-200 dark:border-slate-800 my-1"></div>
                     <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Import &amp; Export</div>
@@ -557,12 +561,17 @@
                             <option value="blink">Blink (D13 Onboard LED)</option>
                             <option value="chaser">LED Chaser (Digital Pins)</option>
                             <option value="rf_tx">RF / SPI + WS2812B Signal</option>
+                            <option value="traffic_ctrl">Single-Lane Traffic Control (5s Buzzer)</option>
                             <option value="idle">Power Rails Only (Idle)</option>
                         </select>
                     </div>
                     <div>
                         <label class="block font-semibold mb-1">Speed / Frequency (Hz)</label>
                         <input id="prop-arduino-freq" type="number" step="0.1" min="0.1" max="20" value="1.0" class="touch-target w-full px-2.5 py-2 font-mono font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-500 rounded-xl">
+                    </div>
+                    <div id="prop-arduino-buzzer-wrap">
+                        <label class="block font-semibold mb-1">Traffic Buzzer Warning (s)</label>
+                        <input id="prop-arduino-buzzer-sec" type="number" step="0.5" min="1" max="15" value="5.0" class="touch-target w-full px-2.5 py-2 font-mono font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-500 rounded-xl">
                     </div>
                 </div>
 
@@ -912,6 +921,29 @@ const CATALOG = {
         isPassive: true, passiveKind: 'ldr', defaultValue: 1000, defaultSlider: 60, hasSlider: true,
         terminals: [{ id: '1', label: '1', x: 0, y: -40 }, { id: '2', label: '2', x: 0, y: 40 }]
     },
+    'ir_sensor': {
+        cat: 'switches', name: 'IR Obstacle Sensor', defaultTag: 'IR1', width: 60, height: 80,
+        isSensor: true, sensorKind: 'ir', defaultClosed: false,
+        terminals: [
+            { id: 'VCC', label: 'VCC', x: -20, y: -40 },
+            { id: 'GND', label: 'GND', x: 20,  y: -40 },
+            { id: 'OUT', label: 'OUT', x: 0,   y: 40 }
+        ]
+    },
+    'beam_sensor': {
+        cat: 'switches', name: 'Beam-Break Sensor', defaultTag: 'BM1', width: 60, height: 80,
+        isSensor: true, sensorKind: 'beam', defaultClosed: false,
+        terminals: [
+            { id: 'VCC', label: 'VCC', x: -20, y: -40 },
+            { id: 'GND', label: 'GND', x: 20,  y: -40 },
+            { id: 'OUT', label: 'OUT', x: 0,   y: 40 }
+        ]
+    },
+    'estop_button': {
+        cat: 'switches', name: 'E-STOP Mushroom', defaultTag: 'ESTOP', width: 60, height: 80,
+        isSwitch: true, switchType: 'toggle', defaultClosed: false, isEstop: true,
+        terminals: [{ id: '1', label: '1', x: 0, y: -40 }, { id: '2', label: '2', x: 0, y: 40 }]
+    },
 
     // --- DIODES & LEDs ---
     'diode': {
@@ -960,6 +992,16 @@ const CATALOG = {
             { id: 'D2', label: '2', x: -30, y: 40 }, { id: 'D3', label: '3', x: -10, y: 40 },
             { id: 'D4', label: '4', x: 10,  y: 40 }, { id: 'D5', label: '5', x: 30,  y: 40 },
             { id: 'D6', label: '6', x: 50,  y: 40 }, { id: 'D7', label: '7', x: 70,  y: 40 }
+        ]
+    },
+    'traffic_light': {
+        cat: 'diodes', name: 'Traffic Light (R/Y/G)', defaultTag: 'TL1', width: 60, height: 120,
+        isTrafficLight: true,
+        terminals: [
+            { id: 'R', label: 'R', x: -30, y: -40 },
+            { id: 'Y', label: 'Y', x: -30, y: 0 },
+            { id: 'G', label: 'G', x: -30, y: 40 },
+            { id: 'K', label: 'K', x: 0,   y: 60 }
         ]
     },
 
@@ -1552,6 +1594,7 @@ function makeComp(type, tag, x, y, extra = {}) {
         slider: def.defaultSlider !== undefined ? def.defaultSlider : 50,
         mode555: def.defaultMode || 'astable',
         arduinoMode: def.defaultArduinoMode || 'blink',
+        buzzerSec: def.defaultBuzzerSec || 5.0,
         freq: def.defaultFreq || 1.5,
         duty: def.defaultDuty || 50,
         color: def.defaultColor || '#22c55e',
@@ -1869,6 +1912,47 @@ function buildTemplate(key) {
                 makeWire('GND',  [[dx + 160, 500], [dx + 160, 640], [dx + 380, 640]]),
                 // UNO D6 (dx+340,300) -> WS2812B DIN (dx+380,620)
                 makeWire('DATA', [[dx + 340, 300], [dx + 360, 300], [dx + 360, 620], [dx + 380, 620]])
+            ]
+        };
+    }
+
+    if (key === 'traffic_control') {
+        return {
+            name: 'Single-Lane Automatic Traffic Control',
+            components: [
+                makeComp('text_label', 'TITLE', 520, 20, { comment: 'SINGLE-LANE TRAFFIC CONTROL · CLICK IR/BEAM SENSORS IN SIM (5s BUZZER)' }),
+                makeComp('psu_9v_1a', 'PSU1', 120, 100, { value: 9 }),
+                makeComp('arduino_uno', 'U1', 460, 280, { arduinoMode: 'traffic_ctrl', buzzerSec: 5.0 }),
+                makeComp('traffic_light', 'TL_W', 760, 180, { comment: 'WEST' }),
+                makeComp('traffic_light', 'TL_E', 760, 340, { comment: 'EAST' }),
+                makeComp('buzzer', 'BZ1', 900, 260, { comment: '5s WARN' }),
+                makeComp('gnd', 'GND1', 760, 460),
+                makeComp('ir_sensor', 'S_W_IN', 120, 360, { comment: 'West Car' }),
+                makeComp('ir_sensor', 'S_E_IN', 200, 360, { comment: 'East Car' }),
+                makeComp('beam_sensor', 'ZONE', 280, 360, { comment: 'Lane Occ' }),
+                makeComp('estop_button', 'ESTOP', 340, 460, { comment: 'E-STOP' })
+            ],
+            wires: [
+                makeWire('VCC', [[100, 140], [100, 180], [380, 180]]),
+                makeWire('GND', [[140, 140], [140, 240], [380, 240]]),
+                makeWire('VCC', [[380, 200], [60, 200], [60, 300], [280, 300], [280, 320]]),
+                makeWire('VCC', [[100, 300], [100, 320]]),
+                makeWire('VCC', [[180, 300], [180, 320]]),
+                makeWire('GND', [[380, 240], [40, 240], [40, 280], [300, 280], [300, 320]]),
+                makeWire('GND', [[140, 280], [140, 320]]),
+                makeWire('GND', [[220, 280], [220, 320]]),
+                makeWire('SIG', [[120, 400], [120, 430], [360, 430], [360, 280], [380, 280]]),
+                makeWire('SIG', [[200, 400], [200, 440], [350, 440], [350, 300], [380, 300]]),
+                makeWire('DATA', [[280, 400], [280, 420], [340, 420], [340, 320], [380, 320]]),
+                makeWire('VCC', [[60, 300], [60, 520], [340, 520], [340, 500]]),
+                makeWire('SIG', [[340, 420], [340, 340], [380, 340]]),
+                makeWire('VCC', [[540, 280], [640, 280], [640, 140], [730, 140]]),
+                makeWire('OUT', [[540, 260], [660, 260], [660, 220], [730, 220]]),
+                makeWire('VCC', [[540, 240], [680, 240], [680, 300], [730, 300]]),
+                makeWire('OUT', [[540, 220], [670, 220], [670, 380], [730, 380]]),
+                makeWire('SIG', [[540, 200], [900, 200], [900, 220]]),
+                makeWire('GND', [[760, 240], [820, 240], [820, 400], [760, 400], [760, 440]]),
+                makeWire('GND', [[900, 300], [900, 440], [760, 440]])
             ]
         };
     }
@@ -2531,6 +2615,8 @@ function stepSimulation(dt) {
             driveNet(tMap['B1'], bits[1] ? 5 : 0, 2);
             driveNet(tMap['B2'], bits[2] ? 5 : 0, 2);
             driveNet(tMap['B3'], bits[3] ? 5 : 0, 2);
+        } else if (def.isSensor) {
+            driveNet(tMap['OUT'], comp.closed ? 5 : 0, 2);
         }
     }
 
@@ -2759,6 +2845,73 @@ function stepSimulation(dt) {
                         driveNet(tMap['D8'], hornNow ? 5 : 0, 2); // Energizes Relay K1 -> Vibratone 350 Horn!
                         driveNet(tMap['D6'], activeNow ? 5 : 0, 2); // WS2812B LED Strip data
                     }
+                } else if (mode === 'traffic_ctrl') {
+                    if (!s.tc) {
+                        s.tc = { state: 'IDLE', tStart: rt.simTime, lastSide: 'E', carEntered: false };
+                    }
+                    const tc = s.tc;
+                    const buzzDur = Math.max(1.0, Math.min(15.0, Number(comp.buzzerSec || 5.0)));
+                    const clearDur = 1.5;
+
+                    const wReq = (getNetV(tMap['A0']) ?? 0) > 1.8;
+                    const eReq = (getNetV(tMap['A1']) ?? 0) > 1.8;
+                    const zOcc = (getNetV(tMap['A2']) ?? 0) > 1.8;
+                    const eStop = (getNetV(tMap['A3']) ?? 0) > 1.8;
+
+                    let wGreen = false, eGreen = false, buzzOut = false;
+
+                    if (eStop) {
+                        tc.state = 'ESTOP';
+                        buzzOut = (Math.floor(rt.simTime * 5) % 2) === 0;
+                    } else if (tc.state === 'ESTOP') {
+                        tc.state = 'IDLE';
+                        tc.tStart = rt.simTime;
+                    } else if (tc.state === 'IDLE') {
+                        if (wReq && !eReq) { tc.state = 'WARN_W'; tc.tStart = rt.simTime; }
+                        else if (eReq && !wReq) { tc.state = 'WARN_E'; tc.tStart = rt.simTime; }
+                        else if (wReq && eReq) { tc.state = tc.lastSide === 'W' ? 'WARN_E' : 'WARN_W'; tc.tStart = rt.simTime; }
+                    } else if (tc.state === 'WARN_W') {
+                        buzzOut = (Math.floor(rt.simTime * 3) % 2) === 0;
+                        if ((rt.simTime - tc.tStart >= buzzDur) && !zOcc) {
+                            tc.state = 'PASS_W'; tc.lastSide = 'W'; tc.carEntered = false; tc.tStart = rt.simTime;
+                        }
+                    } else if (tc.state === 'WARN_E') {
+                        buzzOut = (Math.floor(rt.simTime * 3) % 2) === 0;
+                        if ((rt.simTime - tc.tStart >= buzzDur) && !zOcc) {
+                            tc.state = 'PASS_E'; tc.lastSide = 'E'; tc.carEntered = false; tc.tStart = rt.simTime;
+                        }
+                    } else if (tc.state === 'PASS_W') {
+                        wGreen = true;
+                        if (zOcc) { tc.carEntered = true; }
+                        else if (tc.carEntered) { tc.state = 'CLEAR'; tc.tStart = rt.simTime; }
+                        else if (!wReq && (rt.simTime - tc.tStart > 3.0)) { tc.state = 'IDLE'; }
+                    } else if (tc.state === 'PASS_E') {
+                        eGreen = true;
+                        if (zOcc) { tc.carEntered = true; }
+                        else if (tc.carEntered) { tc.state = 'CLEAR'; tc.tStart = rt.simTime; }
+                        else if (!eReq && (rt.simTime - tc.tStart > 3.0)) { tc.state = 'IDLE'; }
+                    } else if (tc.state === 'CLEAR') {
+                        if ((rt.simTime - tc.tStart >= clearDur) && !zOcc) {
+                            if (tc.lastSide === 'W') {
+                                if (eReq) { tc.state = 'WARN_E'; tc.tStart = rt.simTime; }
+                                else if (wReq) { tc.state = 'WARN_W'; tc.tStart = rt.simTime; }
+                                else tc.state = 'IDLE';
+                            } else {
+                                if (wReq) { tc.state = 'WARN_W'; tc.tStart = rt.simTime; }
+                                else if (eReq) { tc.state = 'WARN_E'; tc.tStart = rt.simTime; }
+                                else tc.state = 'IDLE';
+                            }
+                        }
+                    }
+
+                    if (wGreen && eGreen) { wGreen = false; eGreen = false; }
+                    s.d13 = buzzOut;
+                    s.tcLabel = tc.state;
+                    driveNet(tMap['D8'],  wGreen ? 0 : 5, 2);
+                    driveNet(tMap['D9'],  wGreen ? 5 : 0, 2);
+                    driveNet(tMap['D10'], eGreen ? 0 : 5, 2);
+                    driveNet(tMap['D11'], eGreen ? 5 : 0, 2);
+                    driveNet(tMap['D12'], buzzOut ? 5 : 0, 2);
                 } else {
                     s.d13 = false;
                 }
@@ -3405,6 +3558,16 @@ function drawComponent(ctx, comp, isSelected) {
             });
             ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = strokeMuted;
             ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(30, 0); ctx.stroke(); ctx.restore();
+        } else if (def.isEstop) {
+            ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(0, -18); ctx.moveTo(0, 18); ctx.lineTo(0, 40); ctx.stroke();
+            ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#713f12';
+            roundRectPath(ctx, -18, -18, 36, 36, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = comp.closed ? '#991b1b' : '#ef4444';
+            ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.arc(0, 0, comp.closed ? 11 : 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 6.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(comp.closed ? 'LOCK' : 'STOP', 0, 0);
         } else {
             ctx.beginPath();
             ctx.moveTo(0, -40); ctx.lineTo(0, -16);
@@ -3414,6 +3577,51 @@ function drawComponent(ctx, comp, isSelected) {
             ctx.stroke();
             if (def.isFuse) ctx.strokeRect(-6, -12, 12, 24);
         }
+    } else if (def.isSensor) {
+        const trig = !!comp.closed;
+        ctx.beginPath();
+        ctx.moveTo(-20, -40); ctx.lineTo(-20, -22);
+        ctx.moveTo(20, -40);  ctx.lineTo(20, -22);
+        ctx.moveTo(0, 22);    ctx.lineTo(0, 40);
+        ctx.stroke();
+        ctx.fillStyle = def.sensorKind === 'beam' ? (isDark ? '#1e3a5f' : '#dbeafe') : (isDark ? '#1e293b' : '#e2e8f0');
+        ctx.strokeStyle = trig ? '#38bdf8' : strokeMain;
+        roundRectPath(ctx, -26, -22, 52, 44, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = trig ? '#38bdf8' : '#0f172a';
+        ctx.beginPath(); ctx.arc(-9, -4, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(9, -4, 5.5, 0, Math.PI * 2); ctx.fill();
+        if (trig) {
+            ctx.save(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(0, -4, 15, Math.PI * 0.15, Math.PI * 0.85); ctx.stroke();
+            ctx.restore();
+        }
+        ctx.fillStyle = trig ? '#38bdf8' : strokeMuted;
+        ctx.font = 'bold 7.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(def.sensorKind === 'beam' ? (trig ? 'BLOCK' : 'BEAM') : (trig ? 'CAR!' : 'IR'), 0, 12);
+    } else if (def.isTrafficLight) {
+        const vk = getTermVoltage(comp, 'K') ?? 0;
+        const rOn = state.isSimulating && ((getTermVoltage(comp, 'R') ?? 0) - vk) > 1.5;
+        const yOn = state.isSimulating && ((getTermVoltage(comp, 'Y') ?? 0) - vk) > 1.5;
+        const gOn = state.isSimulating && ((getTermVoltage(comp, 'G') ?? 0) - vk) > 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-30, -40); ctx.lineTo(-18, -40);
+        ctx.moveTo(-30, 0);   ctx.lineTo(-18, 0);
+        ctx.moveTo(-30, 40);  ctx.lineTo(-18, 40);
+        ctx.moveTo(0, 52);    ctx.lineTo(0, 60);
+        ctx.stroke();
+        ctx.fillStyle = '#090d16'; ctx.strokeStyle = isDark ? '#475569' : '#334155';
+        roundRectPath(ctx, -18, -52, 36, 104, 8); ctx.fill(); ctx.stroke();
+        const drawLamp = (ly, on, onCol, offCol) => {
+            ctx.save();
+            if (on) { ctx.shadowColor = onCol; ctx.shadowBlur = 16; ctx.fillStyle = onCol; }
+            else ctx.fillStyle = offCol;
+            ctx.beginPath(); ctx.arc(0, ly, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        };
+        drawLamp(-32, rOn, '#ef4444', '#3b1515');
+        drawLamp(0,   yOn, '#facc15', '#3d330c');
+        drawLamp(32,  gOn, '#22c55e', '#0f2d22');
     } else if (def.isDip4) {
         ctx.fillStyle = '#dc2626';
         roundRectPath(ctx, -46, -24, 92, 50, 6); ctx.fill(); ctx.stroke();
@@ -3926,7 +4134,7 @@ function drawComponent(ctx, comp, isSelected) {
         };
 
         const tagColor = isDark ? '#93c5fd' : '#1e40af';
-        const isTopCentered = def.isArduino || def.isRF || def.isCustomPCB || def.isLedStrip || def.isLcd16x2 || def.is555 || def.isIC || def.isRelay || def.is7Seg || def.isScope || def.isHorn || def.isWallPsu || def.isSwitchingPsu;
+        const isTopCentered = def.isArduino || def.isRF || def.isCustomPCB || def.isLedStrip || def.isLcd16x2 || def.is555 || def.isIC || def.isRelay || def.is7Seg || def.isScope || def.isHorn || def.isWallPsu || def.isSwitchingPsu || def.isTrafficLight || def.isSensor;
         const rot = ((comp.rotation || 0) % 180 + 180) % 180;
         const halfW = (rot === 0 ? def.width : def.height) / 2;
         const halfH = (rot === 0 ? def.height : def.width) / 2;
@@ -4291,6 +4499,8 @@ function populateInspector() {
             document.getElementById('prop-arduino-group').classList.remove('hidden');
             document.getElementById('prop-arduino-mode').value = comp.arduinoMode || 'blink';
             document.getElementById('prop-arduino-freq').value = comp.freq ?? 1.0;
+            const bEl = document.getElementById('prop-arduino-buzzer-sec');
+            if (bEl) bEl.value = comp.buzzerSec ?? 5.0;
         }
         if (def.is555) {
             document.getElementById('prop-555-group').classList.remove('hidden');
@@ -4334,6 +4544,8 @@ function applyInspectorChanges() {
             if (def.isArduino) {
                 c.arduinoMode = document.getElementById('prop-arduino-mode').value;
                 c.freq = Math.max(0.1, parseFloat(document.getElementById('prop-arduino-freq').value) || 1.0);
+                const bEl = document.getElementById('prop-arduino-buzzer-sec');
+                if (bEl) c.buzzerSec = Math.max(1, Math.min(15, parseFloat(bEl.value) || 5.0));
             }
             if (def.is555) {
                 c.mode555 = document.getElementById('prop-555-mode').value;
@@ -4377,6 +4589,9 @@ function getSymbolMiniIcon(type) {
     if (def.passiveKind === 'resistor' || def.passiveKind === 'pot' || def.passiveKind === 'ldr') return svg('text-amber-500', `<path d="M22 2v7l-5 3 10 4-10 4 10 4-5 3v7"/>`);
     if (def.passiveKind === 'cap' || def.passiveKind === 'cap_pol') return svg('text-blue-500', `<path d="M22 2v13M12 15h20M12 21h20M22 21v13"/>`);
     if (def.isTransistor) return svg('text-cyan-500', `<circle cx="22" cy="18" r="10"/><path d="M4 18h12M16 11v14M16 15l9-7M16 21l9 7"/>`);
+    if (def.isSensor) return svg('text-sky-400', `<rect x="9" y="7" width="26" height="22" rx="4" fill="currentColor" fill-opacity="0.18"/><circle cx="17" cy="15" r="3" fill="#38bdf8" stroke="none"/><circle cx="27" cy="15" r="3" fill="#38bdf8" stroke="none"/><text x="22" y="25" font-size="5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold" font-family="monospace">${def.sensorKind === 'beam' ? 'BEAM' : 'IR'}</text>`);
+    if (def.isTrafficLight) return svg('text-slate-300', `<rect x="15" y="3" width="14" height="30" rx="4" fill="#090d16"/><circle cx="22" cy="10" r="3" fill="#ef4444" stroke="none"/><circle cx="22" cy="18" r="3" fill="#facc15" stroke="none"/><circle cx="22" cy="26" r="3" fill="#22c55e" stroke="none"/>`);
+    if (def.isEstop) return svg('text-red-500', `<rect x="12" y="8" width="20" height="20" rx="3" fill="#facc15" stroke="#713f12"/><circle cx="22" cy="18" r="6" fill="#ef4444" stroke="#fff" stroke-width="1"/>`);
     if (def.isDip4) return svg('text-red-500', `<rect x="7" y="8" width="30" height="20" rx="3" fill="#dc2626" stroke="#dc2626"/><rect x="11" y="13" width="4" height="10" fill="#fff"/><rect x="17" y="13" width="4" height="10" fill="#fff"/><rect x="23" y="13" width="4" height="10" fill="#fff"/><rect x="29" y="13" width="4" height="10" fill="#fff"/>`);
     if (def.sourceKind === 'gnd') return svg('text-slate-400', `<path d="M22 4v14M12 18h20M15 23h14M19 28h6"/>`);
     if (def.sourceKind === 'vcc') return svg('text-red-500', `<path d="M22 30V12M14 16l8-8 8 8"/>`);
@@ -4584,7 +4799,7 @@ function setupCanvasInteractions() {
             const comp = findComponentAt(world.x, world.y);
             if (comp) {
                 const def = CATALOG[comp.type];
-                if (def.isSwitch) {
+                if (def.isSwitch || def.isSensor) {
                     ensureAudioReady(); playClickSound();
                     if (def.switchType === 'momentary_no') { comp.closed = true; activeMomentaryComp = comp; }
                     else if (def.switchType === 'momentary_nc') { comp.closed = false; activeMomentaryComp = comp; }
