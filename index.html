@@ -158,7 +158,8 @@
             padding-right: max(1.5rem, var(--safe-right));
         }
         #text-annotation-modal,
-        #ownership-verify-modal {
+        #ownership-verify-modal,
+        #bom-preview-modal {
             top: 0; right: 0; bottom: 0; left: 0;
             padding-top: max(3.5rem, calc(var(--safe-top) + 1.5rem));
             padding-bottom: max(1rem, var(--safe-bottom));
@@ -167,7 +168,8 @@
         }
         @media (min-width: 640px) {
             #text-annotation-modal,
-            #ownership-verify-modal {
+            #ownership-verify-modal,
+            #bom-preview-modal {
                 padding-top: max(1rem, var(--safe-top));
             }
         }
@@ -354,9 +356,9 @@
                         <span>5. Logic Gates Lab</span>
                         <span class="font-mono text-[10px] opacity-75">AND/XOR</span>
                     </button>
-                    <button type="button" data-template="npn_driver" class="tpl-btn touch-target w-full flex items-center justify-between text-left px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50/70 dark:bg-blue-950/50 text-blue-900 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900/60">
-                        <span>6. NPN Transistor LED Driver</span>
-                        <span class="font-mono text-[10px] opacity-75">BJT</span>
+                    <button type="button" data-template="arduino_clock_12v" class="tpl-btn touch-target w-full flex items-center justify-between text-left px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50/70 dark:bg-blue-950/50 text-blue-900 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900/60">
+                        <span>6. Arduino 12V 7-Seg Clock</span>
+                        <span class="font-mono text-[10px] opacity-75">HH:MM</span>
                     </button>
                     <button type="button" data-template="scoreboard_full" class="tpl-btn touch-target w-full flex items-center justify-between text-left px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50/70 dark:bg-blue-950/50 text-blue-900 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900/60">
                         <span>7. Basketball Scoreboard (Full)</span>
@@ -385,6 +387,10 @@
                     <button id="btn-export-png" type="button" class="touch-target w-full flex items-center gap-2 text-left px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700">
                         <svg class="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                         <span>Export Schematic PNG (.png)</span>
+                    </button>
+                    <button id="btn-export-bom" type="button" class="touch-target w-full flex items-center gap-2 text-left px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700">
+                        <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                        <span>Export BOM</span>
                     </button>
                     <div class="border-t border-slate-200 dark:border-slate-800 my-1"></div>
                     <button id="btn-clear-canvas" type="button" class="touch-target w-full flex items-center gap-2 text-left px-3 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50">
@@ -515,7 +521,7 @@
         </main>
 
         <!-- FIXED FLOATING PROPERTIES INSPECTOR -->
-        <aside id="properties-panel" class="hidden fixed right-2 sm:right-4 top-[46px] sm:top-[56px] w-[min(320px,92vw)] bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-2xl flex-col z-40 shrink-0 shadow-2xl overflow-hidden">
+        <aside id="properties-panel" class="hidden fixed right-2 sm:right-4 top-[46px] sm:top-[56px] w-[min(348px,94vw)] bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-600 rounded-2xl flex-col z-40 shrink-0 shadow-2xl overflow-hidden">
             <div class="p-3.5 border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/80 flex items-center justify-between gap-2 select-none">
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2">
@@ -566,6 +572,7 @@
                             <option value="chaser">LED Chaser (Digital Pins)</option>
                             <option value="rf_tx">RF / SPI + WS2812B Signal</option>
                             <option value="traffic_ctrl">Single-Lane Traffic Control (5s Buzzer)</option>
+                            <option value="clock_12v">12V 7-Seg Digital Clock (Blinking Colon)</option>
                             <option value="idle">Power Rails Only (Idle)</option>
                         </select>
                     </div>
@@ -656,6 +663,57 @@
                     </label>
                 </div>
 
+                <!-- ORDERING & PROCUREMENT SPECIFICATIONS -->
+                <div id="prop-specs-group" class="hidden space-y-2.5 p-3 rounded-xl bg-emerald-50/80 dark:bg-slate-800 border border-emerald-200 dark:border-emerald-500/50">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-emerald-900 dark:text-emerald-300">Ordering &amp; Ratings (BOM)</span>
+                        <button type="button" id="prop-btn-copy-spec" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold transition active:scale-95" title="Copy ready-to-order spec line">Copy Spec</button>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-slate-800 dark:text-slate-200">Component Code / MPN</label>
+                        <input id="prop-part-code" type="text" placeholder="e.g., 1N4007, IRF540N, NE555P" class="touch-target w-full px-2.5 py-2 font-mono font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-semibold mb-1 text-slate-800 dark:text-slate-200">Voltage Rating</label>
+                            <input id="prop-voltage-rating" type="text" list="list-voltage-ratings" placeholder="e.g., 25V, 50V" class="touch-target w-full px-2.5 py-2 font-mono font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <datalist id="list-voltage-ratings">
+                                <option value="5V DC"><option value="12V DC"><option value="16V"><option value="25V"><option value="35V"><option value="40V"><option value="50V"><option value="63V"><option value="100V"><option value="250V"><option value="400V"><option value="1000V">
+                            </datalist>
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1 text-slate-800 dark:text-slate-200">Wattage / Power</label>
+                            <input id="prop-wattage" type="text" list="list-wattage-ratings" placeholder="e.g., 1/4W, 1/2W" class="touch-target w-full px-2.5 py-2 font-mono font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <datalist id="list-wattage-ratings">
+                                <option value="1/8W"><option value="1/4W"><option value="1/2W"><option value="1W"><option value="2W"><option value="3W"><option value="5W"><option value="10W"><option value="24W"><option value="100W">
+                            </datalist>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-semibold mb-1 text-slate-800 dark:text-slate-200">Current Rating</label>
+                            <input id="prop-current-rating" type="text" list="list-current-ratings" placeholder="e.g., 20mA, 2A" class="touch-target w-full px-2.5 py-2 font-mono font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <datalist id="list-current-ratings">
+                                <option value="20mA"><option value="50mA"><option value="150mA"><option value="500mA"><option value="1A"><option value="2A"><option value="5A"><option value="10A"><option value="20A"><option value="33A">
+                            </datalist>
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1 text-slate-800 dark:text-slate-200">Tolerance</label>
+                            <input id="prop-tolerance" type="text" list="list-tolerances" placeholder="e.g., ±1%, ±5%" class="touch-target w-full px-2.5 py-2 font-mono font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <datalist id="list-tolerances">
+                                <option value="±0.1%"><option value="±1%"><option value="±2%"><option value="±5%"><option value="±10%"><option value="±20%">
+                            </datalist>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-slate-800 dark:text-slate-200">Package / Mounting</label>
+                        <input id="prop-package" type="text" list="list-packages" placeholder="e.g., DO-41, TO-220, DIP-8, Axial THT" class="touch-target w-full px-2.5 py-2 font-mono font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <datalist id="list-packages">
+                            <option value="Axial THT"><option value="Radial THT"><option value="Radial 8×12mm"><option value="DO-41"><option value="TO-92"><option value="TO-220"><option value="DIP-8"><option value="DIP-16"><option value="5×20mm Glass"><option value="5mm THT"><option value="SMD 0805"><option value="4-Pin THT"><option value="Panel Module">
+                        </datalist>
+                    </div>
+                </div>
+
                 <div id="prop-rotation-group">
                     <label class="block font-bold text-slate-900 dark:text-white mb-1.5">Orientation</label>
                     <div class="grid grid-cols-4 gap-1.5">
@@ -709,6 +767,40 @@
     </footer>
 
     <!-- TEXT ANNOTATION EDITOR MODAL -->
+    <!-- BOM PREVIEW MODAL -->
+    <div id="bom-preview-modal" class="hidden fixed z-[55] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+        <div class="w-full max-w-5xl max-h-full flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800 shrink-0">
+                <div class="min-w-0">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">Parts List (BOM) Preview</h3>
+                    <p id="bom-preview-meta" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Ready to export for purchasing</p>
+                </div>
+                <button id="btn-close-bom-preview" type="button" title="Close Preview" class="touch-target shrink-0 flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="flex-1 min-h-0 overflow-auto bg-slate-100 dark:bg-slate-950/80 p-3 sm:p-5 flex items-start justify-center">
+                <img id="bom-preview-img" alt="Bill of Materials Preview" class="max-w-full h-auto rounded-lg shadow-lg border border-slate-300 dark:border-slate-700 bg-white">
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">Format:</span>
+                    <div class="inline-flex rounded-xl p-0.5 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Export format">
+                        <button id="btn-bom-fmt-jpg" type="button" data-fmt="jpg" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">JPG</button>
+                        <button id="btn-bom-fmt-pdf" type="button" data-fmt="pdf" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">PDF</button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button id="btn-cancel-bom-preview" type="button" class="touch-target px-4 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cancel</button>
+                    <button id="btn-confirm-bom-export" type="button" class="touch-target px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span id="btn-confirm-bom-export-label">Export PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="text-annotation-modal" class="hidden fixed z-50 bg-slate-950/60 backdrop-blur-xs flex items-start sm:items-center justify-center pt-16 sm:pt-0 p-4">
         <div class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">
@@ -1260,6 +1352,24 @@ const CATALOG = {
             { id: 'D2', label: '4', x: -50, y: 0 },
             { id: 'D3', label: '8', x: -50, y: 20 },
             { id: 'dp', label: 'dp', x: -50, y: 40 }
+        ]
+    },
+    'disp_7seg_12v_lg': {
+        cat: 'displays', name: 'Large 12V 7-Seg Display', defaultTag: 'DIG1', width: 120, height: 220,
+        is7SegLarge12v: true, defaultColor: '#ef4444',
+        terminals: [
+            { id: '12V', label: '12V',  x: -20, y: -110 },
+            { id: 'GND', label: 'GND',  x: 20,  y: -110 },
+            { id: 'DIN', label: 'DATA', x: 0,   y: 110 }
+        ]
+    },
+    'disp_colon_12v': {
+        cat: 'displays', name: '12V Blinking Colon (:)', defaultTag: 'COL1', width: 60, height: 220,
+        isClockColon: true, defaultColor: '#ef4444',
+        terminals: [
+            { id: '12V', label: '12V', x: -20, y: -110 },
+            { id: 'GND', label: 'GND', x: 20,  y: -110 },
+            { id: 'SIG', label: 'SIG', x: 0,   y: 110 }
         ]
     },
     'lcd_16x2': {
@@ -1961,29 +2071,98 @@ function buildTemplate(key) {
         };
     }
 
-    return {
-        name: 'NPN Transistor LED Driver',
-        components: [
-            makeComp('text_label', 'TITLE', 360, 20, { comment: '2N2222 NPN TRANSISTOR LED SWITCH' }),
-            makeComp('dc_9v', 'BT1', 120, 120, { value: 9 }),
-            makeComp('spst', 'SW1', 180, 240, { closed: true }),
-            makeComp('resistor', 'RB', 260, 280, { value: 10000, rotation: 90 }),
-            makeComp('npn', 'Q1', 380, 280),
-            makeComp('resistor', 'RC', 390, 160, { value: 330 }),
-            makeComp('led', 'LED1', 490, 160, { color: '#22c55e', rotation: 270 })
-        ],
-        wires: [
-            // Route BT1 +9V above BT1 so it does not touch BT1.GND at (140, 140)
-            makeWire('VCC', [[100, 140], [100, 100], [180, 100], [180, 200]]),
-            makeWire('VCC', [[180, 100], [390, 100], [390, 120]]),
-            makeWire('SIG', [[180, 280], [220, 280]]),
-            makeWire('SIG', [[300, 280], [350, 280]]),
-            makeWire('OUT', [[390, 200], [390, 240]]),
-            makeWire('OUT', [[390, 200], [450, 200], [450, 160]]),
-            makeWire('GND', [[530, 160], [560, 160], [560, 360], [390, 360], [390, 320]]),
-            makeWire('GND', [[390, 360], [140, 360], [140, 140]])
-        ]
-    };
+    if (key === 'arduino_clock_12v') {
+        return {
+            name: 'Arduino 12V 4-Digit 7-Segment Clock (Protected)',
+            components: [
+                makeComp('text_label', 'TITLE', 640, -10, { comment: 'PROTECTED ARDUINO 12V CLOCK · FUSE + SCHOTTKY + 470µF + LOW-SIDE MOSFET DRIVERS' }),
+                // Power Supply & Protection Stage
+                makeComp('dc_12v', 'PSU1', 80, 120, { value: 12 }),
+                makeComp('fuse', 'F1', 160, 60, { rotation: 90, closed: true, comment: '2A' }),
+                makeComp('capacitor_pol', 'C1', 260, 100, { value: 470 }),
+                makeComp('schottky', 'D1', 200, 220, { rotation: 270, comment: 'Rev Prot' }),
+                // Arduino UNO R3 Controller
+                makeComp('arduino_uno', 'UNO1', 320, 320, { arduinoMode: 'clock_12v', freq: 1.0 }),
+                // 4 Very Large 12V 7-Segment Displays + Blinking Colon
+                makeComp('disp_7seg_12v_lg', 'DIG1', 560,  280, { color: '#ef4444', digitSlot: 'H1' }),
+                makeComp('disp_7seg_12v_lg', 'DIG2', 700,  280, { color: '#ef4444', digitSlot: 'H2' }),
+                makeComp('disp_colon_12v',   'COL1', 810,  280, { color: '#ef4444' }),
+                makeComp('disp_7seg_12v_lg', 'DIG3', 920,  280, { color: '#ef4444', digitSlot: 'M1' }),
+                makeComp('disp_7seg_12v_lg', 'DIG4', 1060, 280, { color: '#ef4444', digitSlot: 'M2' }),
+                // Gate Current-Limiting Resistors (220Ω) protecting Arduino GPIO pins
+                makeComp('resistor', 'R1', 530,  480, { value: 220 }),
+                makeComp('resistor', 'R2', 670,  480, { value: 220 }),
+                makeComp('resistor', 'R5', 780,  480, { value: 220 }),
+                makeComp('resistor', 'R3', 890,  480, { value: 220 }),
+                makeComp('resistor', 'R4', 1030, 480, { value: 220 }),
+                // Low-Side N-MOSFET Drivers (IRF540) handling full 12V display current
+                makeComp('nmos', 'M1', 560,  580),
+                makeComp('nmos', 'M2', 700,  580),
+                makeComp('nmos', 'M5', 810,  580),
+                makeComp('nmos', 'M3', 920,  580),
+                makeComp('nmos', 'M4', 1060, 580),
+                // Time-Set & Reset Tactile Buttons (aligned cleanly below driver stage)
+                makeComp('tact_switch', 'BTN_HR',  560, 700, { comment: 'HR +' }),
+                makeComp('tact_switch', 'BTN_MIN', 700, 700, { comment: 'MIN +' }),
+                makeComp('tact_switch', 'BTN_RST', 840, 700, { comment: 'RESET' })
+            ],
+            wires: [
+                // PSU1 +12V -> Fuse F1 -> Protected +12V Bus (y = 60)
+                makeWire('VCC',  [[60, 140], [60, 60], [120, 60]]),
+                makeWire('VCC',  [[200, 60], [1040, 60]]),
+                // Protected +12V -> Reverse-Polarity Diode D1 -> Arduino VIN
+                makeWire('VCC',  [[200, 60], [200, 180], [140, 180], [140, 220], [160, 220]]),
+                // Protected +12V -> All 4 Large Displays + Colon
+                makeWire('VCC',  [[540, 60], [540, 170]]),
+                makeWire('VCC',  [[680, 60], [680, 170]]),
+                makeWire('VCC',  [[790, 60], [790, 170]]),
+                makeWire('VCC',  [[900, 60], [900, 170]]),
+                makeWire('VCC',  [[1040, 60], [1040, 170]]),
+
+                // PSU1 GND -> Common GND Bus (y = 140) -> Bulk Cap C1, Arduino GND, Displays GND
+                makeWire('GND',  [[100, 140], [1080, 140]]),
+                makeWire('GND',  [[100, 140], [100, 280], [240, 280]]),
+                makeWire('GND',  [[580, 140], [580, 170]]),
+                makeWire('GND',  [[720, 140], [720, 170]]),
+                makeWire('GND',  [[830, 140], [830, 170]]),
+                makeWire('GND',  [[940, 140], [940, 170]]),
+                makeWire('GND',  [[1080, 140], [1080, 170]]),
+
+                // Low-Side MOSFET Source Return Bus (y = 620) -> PSU1 GND
+                makeWire('GND',  [[100, 280], [100, 620], [1070, 620]]),
+
+                // Arduino GPIO (D10..D6) -> 220Ω Gate Resistors (R1..R5) via isolated lanes (no crossing R2.1 at y=440!)
+                makeWire('DATA', [[400, 280], [490, 280], [490, 400], [530, 400], [530, 440]]), // D10 -> R1 (DIG1)
+                makeWire('DATA', [[400, 300], [470, 300], [470, 410], [670, 410], [670, 440]]), // D9  -> R2 (DIG2)
+                makeWire('CLK',  [[400, 360], [410, 360], [410, 420], [780, 420], [780, 440]]), // D6  -> R5 (COL1 - 1Hz blink)
+                makeWire('DATA', [[400, 320], [450, 320], [450, 430], [890, 430], [890, 440]]), // D8  -> R3 (DIG3)
+                makeWire('DATA', [[400, 340], [430, 340], [430, 450], [1030, 450], [1030, 440]]), // D7 -> R4 (DIG4)
+
+                // Gate Resistors (R1..R5) -> MOSFET Gates (M1..M5)
+                makeWire('SIG',  [[530, 520],  [530, 580]]),
+                makeWire('SIG',  [[670, 520],  [670, 580]]),
+                makeWire('CLK',  [[780, 520],  [780, 580]]),
+                makeWire('SIG',  [[890, 520],  [890, 580]]),
+                makeWire('SIG',  [[1030, 520], [1030, 580]]),
+
+                // MOSFET Drains (M1..M5) -> Display SINK/DATA Pins (low-side 12V switching!)
+                makeWire('OUT',  [[570, 540],  [570, 390],  [560, 390]]),
+                makeWire('OUT',  [[710, 540],  [710, 390],  [700, 390]]),
+                makeWire('CLK',  [[820, 540],  [820, 390],  [810, 390]]),
+                makeWire('OUT',  [[930, 540],  [930, 390],  [920, 390]]),
+                makeWire('OUT',  [[1070, 540], [1070, 390], [1060, 390]]),
+
+                // Arduino 5V Rail -> Time-Set / Reset Buttons (BTN_HR, BTN_MIN, BTN_RST)
+                makeWire('VCC',  [[240, 240], [80, 240], [80, 660], [840, 660]]),
+                // Button Return Signals -> Arduino A0 (HR+), A1 (MIN+), A2 (RESET)
+                makeWire('SIG',  [[560, 740], [560, 760], [60, 760], [60, 320], [240, 320]]),
+                makeWire('SIG',  [[700, 740], [700, 780], [40, 780], [40, 340], [240, 340]]),
+                makeWire('SIG',  [[840, 740], [840, 800], [20, 800], [20, 360], [240, 360]])
+            ]
+        };
+    }
+
+    return null;
 }
 
 function loadTemplate(key) {
@@ -2082,6 +2261,305 @@ function exportSchematicToPng() {
         showToast('Schematic exported (.png)');
     } catch (err) {
         showToast('Failed to export PNG image', true);
+    }
+}
+
+function buildBomRows() {
+    const groups = new Map();
+    for (const comp of state.components) {
+        const def = CATALOG[comp.type];
+        if (!def || def.isLabel) continue;
+        const sp = getCompSpecs(comp);
+        const valStr = def.hasValue ? formatValueShort(comp.value ?? def.defaultValue, def.unit) : '';
+        const ratings = [valStr, sp.voltageRating, sp.wattage, sp.currentRating, sp.tolerance].filter(Boolean).join(' · ');
+        const key = [comp.type, sp.partCode, ratings, sp.pkg].join('||').toLowerCase();
+        if (!groups.has(key)) {
+            groups.set(key, {
+                name: def.name,
+                partCode: sp.partCode || '—',
+                ratings: ratings || '—',
+                pkg: sp.pkg || '—',
+                qty: 0,
+                tags: []
+            });
+        }
+        const g = groups.get(key);
+        g.qty++;
+        g.tags.push(comp.tag || def.defaultTag);
+    }
+    return Array.from(groups.values());
+}
+
+function renderBomCanvas() {
+    const rows = buildBomRows();
+    const totalParts = rows.reduce((sum, r) => sum + r.qty, 0);
+    const titleComp = state.components.find(c => CATALOG[c.type]?.isLabel && (c.tag || '').toUpperCase().includes('TITLE'));
+    const projectTitle = titleComp?.comment || 'Electronic Workbench Project';
+    const dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+
+    const W = 1654; // Crisp A4-landscape proportional width
+    const pad = 56;
+    const rowH = 54;
+    const hdrH = 152;
+    const tableHdrH = 46;
+    const ftrH = 74;
+    const H = Math.max(760, hdrH + tableHdrH + Math.max(1, rows.length) * rowH + ftrH + pad);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Pure white print background
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    // Top accent bar
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, W, 12);
+
+    // Title & Metadata
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 34px Inter, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('BILL OF MATERIALS — PURCHASING LIST', pad, 72);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '600 18px Inter, sans-serif';
+    ctx.fillText(projectTitle, pad, 108);
+
+    // Summary badges on right
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 20px "JetBrains Mono", monospace';
+    ctx.fillText(`TOTAL PARTS: ${totalParts}   |   UNIQUE ITEMS: ${rows.length}`, W - pad, 72);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '500 16px "JetBrains Mono", monospace';
+    ctx.fillText(`Generated: ${dateStr}`, W - pad, 108);
+
+    // Column definitions
+    const tableW = W - pad * 2;
+    const cols = [
+        { label: '#',            x: pad + 0,    w: 58,  align: 'center' },
+        { label: 'QTY',          x: pad + 58,   w: 76,  align: 'center' },
+        { label: 'DESIGNATORS',  x: pad + 134,  w: 220, align: 'left' },
+        { label: 'COMPONENT',    x: pad + 354,  w: 270, align: 'left' },
+        { label: 'PART CODE / MPN', x: pad + 624, w: 280, align: 'left' },
+        { label: 'RATINGS (VAL / V / W / A / TOL)', x: pad + 904, w: 410, align: 'left' },
+        { label: 'PACKAGE / MOUNT', x: pad + 1314, w: tableW - 1314, align: 'left' }
+    ];
+
+    const yTbl = hdrH;
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(pad, yTbl, tableW, tableHdrH);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 14px "JetBrains Mono", monospace';
+    ctx.textBaseline = 'middle';
+    for (const c of cols) {
+        ctx.textAlign = c.align;
+        const tx = c.align === 'center' ? c.x + c.w / 2 : c.x + 12;
+        ctx.fillText(c.label, tx, yTbl + tableHdrH / 2);
+    }
+
+    const fitText = (txt, maxW) => {
+        const s = String(txt || '');
+        if (ctx.measureText(s).width <= maxW) return s;
+        let out = s;
+        while (out.length > 3 && ctx.measureText(out + '…').width > maxW) out = out.slice(0, -1);
+        return out + '…';
+    };
+
+    if (rows.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'italic 20px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No components placed on canvas.', W / 2, yTbl + tableHdrH + 36);
+    } else {
+        rows.forEach((r, idx) => {
+            const ry = yTbl + tableHdrH + idx * rowH;
+            ctx.fillStyle = idx % 2 === 0 ? '#f8fafc' : '#ffffff';
+            ctx.fillRect(pad, ry, tableW, rowH);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad, ry + rowH);
+            ctx.lineTo(pad + tableW, ry + rowH);
+            ctx.stroke();
+
+            const cy = ry + rowH / 2;
+            const vals = [String(idx + 1), String(r.qty), r.tags.join(', '), r.name, r.partCode, r.ratings, r.pkg];
+            cols.forEach((c, ci) => {
+                ctx.textAlign = c.align;
+                ctx.fillStyle = ci === 1 ? '#0f766e' : (ci === 4 ? '#1d4ed8' : '#0f172a');
+                ctx.font = (ci === 1 || ci === 4) ? 'bold 15px "JetBrains Mono", monospace' : (ci === 0 || ci === 2 || ci === 5 ? '500 14px "JetBrains Mono", monospace' : '600 15px Inter, sans-serif');
+                const tx = c.align === 'center' ? c.x + c.w / 2 : c.x + 12;
+                ctx.fillText(fitText(vals[ci], c.w - 20), tx, cy);
+            });
+        });
+    }
+
+    // Outer table border
+    const totalTableH = tableHdrH + Math.max(1, rows.length) * rowH;
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(pad, yTbl, tableW, totalTableH);
+
+    // Footer
+    ctx.fillStyle = '#64748b';
+    ctx.font = '500 14px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('Electronic Workbench Simulator · By Jeffry Lacanglacang © 2026', pad, H - 30);
+    ctx.textAlign = 'right';
+    ctx.fillText('Note: Verify exact stock ratings & footprint before placing purchase order.', W - pad, H - 30);
+
+    return { canvas, totalParts, uniqueItems: rows.length };
+}
+
+function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => { document.body.removeChild(link); URL.revokeObjectURL(url); }, 250);
+}
+
+let _bomPreviewCache = null;
+
+function exportBomToJpg(cached) {
+    const hasParts = state.components.filter(c => !CATALOG[c.type]?.isLabel).length > 0;
+    if (!hasParts && !cached) {
+        showToast('No components to export', true);
+        return;
+    }
+    try {
+        const { canvas, totalParts } = cached || renderBomCanvas();
+        const filename = getDefaultFilename('jpg').replace('electronic-workbench-', 'electronic-workbench-bom-');
+        canvas.toBlob((blob) => {
+            if (!blob) { showToast('Failed to generate JPG', true); return; }
+            downloadBlob(blob, filename);
+            showToast(`Exported BOM JPG (${totalParts} parts)`);
+        }, 'image/jpeg', 0.94);
+    } catch (err) {
+        showToast('Failed to export BOM JPG', true);
+    }
+}
+
+function buildSingleImagePdfBlob(jpegBytes, imgW, imgH) {
+    // Minimal valid PDF 1.4 wrapping a single DCTDecode JPEG stream (zero dependencies!)
+    const pageW = 842; // A4 landscape pt
+    const pageH = Math.max(420, Math.round((imgH / imgW) * pageW));
+    const enc = new TextEncoder();
+    const parts = [];
+    const offsets = [0];
+    let pos = 0;
+
+    const pushBytes = (u8) => { parts.push(u8); pos += u8.length; };
+    const pushStr = (s) => pushBytes(enc.encode(s));
+
+    pushStr('%PDF-1.4\n');
+    pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+    const objStart = () => offsets.push(pos);
+
+    // 1: Catalog
+    objStart();
+    pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    // 2: Pages
+    objStart();
+    pushStr('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    // 3: Page
+    objStart();
+    pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+    // 4: Image XObject (JPEG)
+    objStart();
+    pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+    pushBytes(jpegBytes);
+    pushStr('\nendstream\nendobj\n');
+    // 5: Content stream
+    const content = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ\n`;
+    objStart();
+    pushStr(`5 0 obj\n<< /Length ${content.length} >>\nstream\n${content}endstream\nendobj\n`);
+
+    const xrefPos = pos;
+    pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+    for (let i = 1; i < offsets.length; i++) {
+        pushStr(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+    }
+    pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+    return new Blob(parts, { type: 'application/pdf' });
+}
+
+function exportBomToPdf(cached) {
+    const hasParts = state.components.filter(c => !CATALOG[c.type]?.isLabel).length > 0;
+    if (!hasParts && !cached) {
+        showToast('No components to export', true);
+        return;
+    }
+    try {
+        const { canvas, totalParts } = cached || renderBomCanvas();
+        const filename = getDefaultFilename('pdf').replace('electronic-workbench-', 'electronic-workbench-bom-');
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
+        const binStr = atob(dataUrl.split(',')[1]);
+        const jpegBytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) jpegBytes[i] = binStr.charCodeAt(i);
+        const pdfBlob = buildSingleImagePdfBlob(jpegBytes, canvas.width, canvas.height);
+        downloadBlob(pdfBlob, filename);
+        showToast(`Exported BOM PDF (${totalParts} parts)`);
+    } catch (err) {
+        showToast('Failed to export BOM PDF', true);
+    }
+}
+
+let _bomPreviewFormat = 'pdf';
+
+function setBomPreviewFormat(fmt) {
+    _bomPreviewFormat = fmt === 'jpg' ? 'jpg' : 'pdf';
+    const btnJpg = document.getElementById('btn-bom-fmt-jpg');
+    const btnPdf = document.getElementById('btn-bom-fmt-pdf');
+    const label = document.getElementById('btn-confirm-bom-export-label');
+    const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs';
+    const idleCls = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+    if (btnJpg) btnJpg.className = _bomPreviewFormat === 'jpg' ? activeCls : idleCls;
+    if (btnPdf) btnPdf.className = _bomPreviewFormat === 'pdf' ? activeCls : idleCls;
+    if (label) label.textContent = _bomPreviewFormat === 'jpg' ? 'Export JPG' : 'Export PDF';
+}
+
+function closeBomPreviewModal() {
+    const modal = document.getElementById('bom-preview-modal');
+    if (modal) modal.classList.add('hidden');
+    _bomPreviewCache = null;
+}
+
+function openBomPreviewModal(preferredFormat = 'pdf') {
+    const hasParts = state.components.filter(c => !CATALOG[c.type]?.isLabel).length > 0;
+    if (!hasParts) {
+        showToast('No components to export', true);
+        return;
+    }
+    const modal = document.getElementById('bom-preview-modal');
+    const img = document.getElementById('bom-preview-img');
+    const meta = document.getElementById('bom-preview-meta');
+    if (!modal || !img) {
+        if (preferredFormat === 'jpg') exportBomToJpg();
+        else exportBomToPdf();
+        return;
+    }
+    try {
+        const rendered = renderBomCanvas();
+        _bomPreviewCache = rendered;
+        img.src = rendered.canvas.toDataURL('image/jpeg', 0.92);
+        const uniqueCount = buildBomRows().length;
+        if (meta) {
+            meta.textContent = `${rendered.totalParts} total part${rendered.totalParts === 1 ? '' : 's'} • ${uniqueCount} unique item${uniqueCount === 1 ? '' : 's'} • A4 landscape sheet`;
+        }
+        setBomPreviewFormat(preferredFormat);
+        modal.classList.remove('hidden');
+    } catch (err) {
+        showToast('Failed to generate BOM preview', true);
     }
 }
 
@@ -2530,8 +3008,11 @@ function applyTerminalWireAttachments(attachments, simplify = false) {
     }
 
     // Pass 2: Move all transitive wire-to-wire endpoints (endpoint & T-junctions)
+    const termCoords = Array.from(newTermPos.values());
+    const isAtAnyCompTerm = (pt) => pt && termCoords.some(tp => Math.hypot(tp.x - pt.x, tp.y - pt.y) < 3.5);
     for (const att of attachments) {
         if (att.kind === 'terminal') continue;
+        if (isAtAnyCompTerm(att.origEnd)) continue;
         const wire = state.wires.find(w => w.id === att.wireId);
         const targetWire = state.wires.find(w => w.id === att.targetWireId);
         if (!wire || !targetWire || !wire.points || wire.points.length < 2 || !targetWire.points || targetWire.points.length < 2) continue;
@@ -2845,10 +3326,14 @@ function stepSimulation(dt) {
                 if (isLast) rt.icState[comp.id] = { on };
             } else if (def.transKind === 'nmos') {
                 const vg = getNetV(tMap['G']) ?? 0;
-                const vs = getNetV(tMap['S']) ?? 0;
+                const vs = getNetV(tMap['S']);
                 const vd = getNetV(tMap['D']);
-                const on = (vg - vs) > 1.8;
-                if (on && vd !== null) driveNet(tMap['S'], vd, 2);
+                const vRef = vs ?? 0;
+                const on = (vg - vRef) > 1.8;
+                if (on) {
+                    if (vs !== null && vd === null) driveNet(tMap['D'], vs, 2);
+                    else if (vd !== null && vs === null) driveNet(tMap['S'], vd, 2);
+                }
                 if (isLast) rt.icState[comp.id] = { on };
             } else if (def.transKind === 'pmos') {
                 const vg = getNetV(tMap['G']) ?? 5;
@@ -3044,6 +3529,55 @@ function stepSimulation(dt) {
                     driveNet(tMap['D10'], eGreen ? 0 : 5, 2);
                     driveNet(tMap['D11'], eGreen ? 5 : 0, 2);
                     driveNet(tMap['D12'], buzzOut ? 5 : 0, 2);
+                } else if (mode === 'clock_12v') {
+                    if (!rt.clockState) {
+                        const now = new Date();
+                        rt.clockState = {
+                            h1: Math.floor(now.getHours() / 10),
+                            h2: now.getHours() % 10,
+                            m1: Math.floor(now.getMinutes() / 10),
+                            m2: now.getMinutes() % 10,
+                            totalSec: now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000,
+                            sec: now.getSeconds(),
+                            colonOn: now.getMilliseconds() < 500,
+                            prevHr: false,
+                            prevMin: false,
+                            prevRst: false
+                        };
+                    }
+                    const cs = rt.clockState;
+                    const hrBtn  = (getNetV(tMap['A0']) ?? 0) > 1.8;
+                    const minBtn = (getNetV(tMap['A1']) ?? 0) > 1.8;
+                    const rstBtn = (getNetV(tMap['A2']) ?? 0) > 1.8;
+
+                    if (pass === 0) {
+                        cs.totalSec = (cs.totalSec + safeDt) % 86400;
+                        if (hrBtn && !cs.prevHr) cs.totalSec = (cs.totalSec + 3600) % 86400;
+                        if (minBtn && !cs.prevMin) cs.totalSec = (cs.totalSec + 60) % 86400;
+                        if (rstBtn && !cs.prevRst) cs.totalSec = 0; // Reset time to 00:00:00
+                        cs.prevHr = hrBtn;
+                        cs.prevMin = minBtn;
+                        cs.prevRst = rstBtn;
+
+                        const whole = Math.floor(cs.totalSec);
+                        const hh = Math.floor(whole / 3600) % 24;
+                        const mm = Math.floor((whole % 3600) / 60);
+                        const ss = whole % 60;
+                        cs.h1 = Math.floor(hh / 10);
+                        cs.h2 = hh % 10;
+                        cs.m1 = Math.floor(mm / 10);
+                        cs.m2 = mm % 10;
+                        cs.sec = ss;
+                        cs.colonOn = (cs.totalSec - Math.floor(cs.totalSec)) < 0.5;
+                    }
+
+                    s.d13 = cs.colonOn;
+                    driveNet(tMap['D13'], cs.colonOn ? 5 : 0, 2); // 1Hz onboard heartbeat LED
+                    driveNet(tMap['D10'], 5, 2); // Enable DIG1 (Hour Tens)
+                    driveNet(tMap['D9'],  5, 2); // Enable DIG2 (Hour Ones)
+                    driveNet(tMap['D8'],  5, 2); // Enable DIG3 (Minute Tens)
+                    driveNet(tMap['D7'],  5, 2); // Enable DIG4 (Minute Ones)
+                    driveNet(tMap['D6'],  cs.colonOn ? 5 : 0, 2); // 1Hz Blinking Colon (Seconds)
                 } else {
                     s.d13 = false;
                 }
@@ -3456,9 +3990,8 @@ function bindFiveTapTrigger(el) {
 // =========================================================================
 // CANVAS DRAWING ENGINE
 // =========================================================================
-function draw7SegmentDigit(ctx, x, y, w, h, segs, color, isDark) {
+function draw7SegmentDigit(ctx, x, y, w, h, segs, color, isDark, t = 5) {
     const offColor = isDark ? 'rgba(51, 65, 85, 0.35)' : 'rgba(148, 163, 184, 0.35)';
-    const t = 5;
     const drawSeg = (sx, sy, sw, sh, on) => {
         ctx.save();
         if (on) {
@@ -3833,6 +4366,16 @@ function drawComponent(ctx, comp, isSelected) {
         ctx.moveTo(-8, -6); ctx.lineTo(10, -18); ctx.lineTo(10, -40);
         ctx.moveTo(-8, 6);  ctx.lineTo(10, 18);  ctx.lineTo(10, 40);
         ctx.stroke();
+        const ton = state.isSimulating && state.simRuntime.icState[comp.id]?.on;
+        if (ton) {
+            ctx.save();
+            ctx.fillStyle = '#22c55e';
+            ctx.shadowColor = '#22c55e';
+            ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.globalAlpha = 0.22; ctx.fill();
+            ctx.restore();
+        }
+        ctx.fillStyle = ton ? '#22c55e' : strokeMain;
         ctx.font = 'bold 8px monospace'; ctx.textAlign = 'center';
         ctx.fillText(def.transKind.toUpperCase(), 2, 3);
     } else if (def.isRelay) {
@@ -4097,6 +4640,69 @@ function drawComponent(ctx, comp, isSelected) {
             else { ctx.moveTo(t.x, t.y); ctx.lineTo(t.x, Math.sign(t.y) * hh); }
             ctx.stroke();
         }
+    } else if (def.is7SegLarge12v) {
+        const hw = def.width / 2 - 8, hh = def.height / 2 - 8;
+        ctx.fillStyle = '#090d16';
+        ctx.strokeStyle = isDark ? '#475569' : '#334155';
+        roundRectPath(ctx, -hw, -hh, hw * 2, hh * 2, 10); ctx.fill(); ctx.stroke();
+        const color = comp.color || def.defaultColor || '#ef4444';
+        const v12 = getTermVoltage(comp, '12V') ?? 0;
+        const vgnd = getTermVoltage(comp, 'GND') ?? 0;
+        const vdin = getTermVoltage(comp, 'DIN');
+        const powered = state.isSimulating && (v12 - vgnd) >= 9.0;
+        const enabled = powered && vdin !== null && (vdin < 0.8 || vdin > 1.8);
+        let segs = [0,0,0,0,0,0,0];
+        if (enabled && state.simRuntime.clockState) {
+            const cs = state.simRuntime.clockState;
+            const slot = comp.digitSlot || ((comp.tag || '').toUpperCase().includes('2') ? 'H2' : (comp.tag || '').toUpperCase().includes('3') ? 'M1' : (comp.tag || '').toUpperCase().includes('4') ? 'M2' : 'H1');
+            const digit = slot === 'H1' ? cs.h1 : slot === 'H2' ? cs.h2 : slot === 'M1' ? cs.m1 : cs.m2;
+            segs = SEVEN_SEG_MAP[digit] || SEVEN_SEG_MAP[0];
+        } else if (enabled) {
+            segs = SEVEN_SEG_MAP[0];
+        }
+        draw7SegmentDigit(ctx, -38, -74, 76, 148, segs, color, isDark, 12);
+        // Terminal leads
+        ctx.strokeStyle = strokeMain;
+        for (const t of def.terminals) {
+            ctx.beginPath();
+            ctx.moveTo(t.x, t.y);
+            ctx.lineTo(t.x, Math.sign(t.y) * hh);
+            ctx.stroke();
+        }
+        ctx.fillStyle = powered ? '#22c55e' : strokeMuted;
+        ctx.font = 'bold 8px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('12V', 0, hh - 10);
+    } else if (def.isClockColon) {
+        const hw = def.width / 2 - 6, hh = def.height / 2 - 8;
+        ctx.fillStyle = '#090d16';
+        ctx.strokeStyle = isDark ? '#475569' : '#334155';
+        roundRectPath(ctx, -hw, -hh, hw * 2, hh * 2, 10); ctx.fill(); ctx.stroke();
+        const color = comp.color || def.defaultColor || '#ef4444';
+        const v12 = getTermVoltage(comp, '12V') ?? 0;
+        const vgnd = getTermVoltage(comp, 'GND') ?? 0;
+        const vsig = getTermVoltage(comp, 'SIG');
+        const lit = state.isSimulating && (v12 - vgnd) >= 9.0 && vsig !== null && (vsig < 0.8 || vsig > 1.8);
+        [-34, 34].forEach(cy => {
+            ctx.save();
+            if (lit) {
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 16;
+                ctx.fillStyle = color;
+            } else {
+                ctx.fillStyle = isDark ? 'rgba(51, 65, 85, 0.35)' : 'rgba(148, 163, 184, 0.35)';
+            }
+            ctx.beginPath(); ctx.arc(0, cy, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        });
+        // Terminal leads
+        ctx.strokeStyle = strokeMain;
+        for (const t of def.terminals) {
+            ctx.beginPath();
+            ctx.moveTo(t.x, t.y);
+            ctx.lineTo(t.x, Math.sign(t.y) * hh);
+            ctx.stroke();
+        }
     } else if (def.isLcd16x2) {
         const hw = def.width / 2 - 12, hh = def.height / 2 - 8;
         const powered = state.isSimulating && state.simRuntime.icState[comp.id]?.powered;
@@ -4266,7 +4872,7 @@ function drawComponent(ctx, comp, isSelected) {
         };
 
         const tagColor = isDark ? '#93c5fd' : '#1e40af';
-        const isTopCentered = def.isArduino || def.isRF || def.isCustomPCB || def.isLedStrip || def.isLcd16x2 || def.is555 || def.isIC || def.isRelay || def.is7Seg || def.isScope || def.isHorn || def.isWallPsu || def.isSwitchingPsu || def.isTrafficLight || def.isSensor;
+        const isTopCentered = def.isArduino || def.isRF || def.isCustomPCB || def.isLedStrip || def.isLcd16x2 || def.is555 || def.isIC || def.isRelay || def.is7Seg || def.is7SegLarge12v || def.isClockColon || def.isScope || def.isHorn || def.isWallPsu || def.isSwitchingPsu || def.isTrafficLight || def.isSensor;
         const rot = ((comp.rotation || 0) % 180 + 180) % 180;
         const halfW = (rot === 0 ? def.width : def.height) / 2;
         const halfH = (rot === 0 ? def.height : def.width) / 2;
@@ -4577,6 +5183,84 @@ function refreshInspectorIfOpen() {
     if (panel && !panel.classList.contains('hidden')) populateInspector();
 }
 
+const DEFAULT_PART_SPECS = {
+    resistor:        { partCode: 'CFR/MF Resistor', voltageRating: '250V', wattage: '1/4W', tolerance: '±5%', pkg: 'Axial THT' },
+    potentiometer:   { partCode: 'WH148', voltageRating: '200V', wattage: '1/2W', tolerance: '±20%', pkg: 'Panel Mount' },
+    capacitor:       { partCode: 'Ceramic Disc', voltageRating: '50V', tolerance: '±10%', pkg: 'Radial THT' },
+    capacitor_pol:   { partCode: 'Alu Electrolytic', voltageRating: '25V', tolerance: '±20%', pkg: 'Radial 8×12mm' },
+    inductor:        { partCode: 'Axial Choke', currentRating: '500mA', tolerance: '±10%', pkg: 'Axial THT' },
+    fuse:            { partCode: 'F2AL250V', voltageRating: '250V', currentRating: '2A', pkg: '5×20mm Glass' },
+    diode:           { partCode: '1N4007', voltageRating: '1000V', currentRating: '1A', pkg: 'DO-41' },
+    schottky:        { partCode: '1N5819', voltageRating: '40V', currentRating: '1A', pkg: 'DO-41' },
+    zener:           { partCode: '1N4733A', voltageRating: '5.1V', wattage: '1W', tolerance: '±5%', pkg: 'DO-41' },
+    bridge_rect:     { partCode: 'DB107', voltageRating: '1000V', currentRating: '1A', pkg: 'DIP-4' },
+    led:             { partCode: '5mm LED', voltageRating: '2.0–3.2V', currentRating: '20mA', pkg: '5mm THT' },
+    led_rgb:         { partCode: '5mm RGB LED (CC)', voltageRating: '2.0–3.4V', currentRating: '20mA/ch', pkg: '4-Pin THT' },
+    led_bar:         { partCode: '8-Seg LED Bar', voltageRating: '2.1V', currentRating: '20mA/seg', pkg: 'DIP-16' },
+    traffic_light:   { partCode: 'R/Y/G Signal Module', voltageRating: '5V DC', currentRating: '20mA/ch', pkg: 'Module' },
+    npn:             { partCode: '2N2222A', voltageRating: '40V', wattage: '0.5W', currentRating: '600mA', pkg: 'TO-92' },
+    pnp:             { partCode: '2N3906', voltageRating: '40V', wattage: '0.625W', currentRating: '200mA', pkg: 'TO-92' },
+    nmos:            { partCode: 'IRF540N', voltageRating: '100V', wattage: '130W', currentRating: '33A', pkg: 'TO-220' },
+    pmos:            { partCode: 'IRF9540N', voltageRating: '100V', wattage: '140W', currentRating: '23A', pkg: 'TO-220' },
+    relay_spdt:      { partCode: 'SRD-05VDC-SL-C', voltageRating: '5V Coil / 250VAC', currentRating: '10A', pkg: 'PCB THT' },
+    opamp:           { partCode: 'LM741CN', voltageRating: '±15V', pkg: 'DIP-8' },
+    ic_555:          { partCode: 'NE555P', voltageRating: '4.5–16V', pkg: 'DIP-8' },
+    ic_4026:         { partCode: 'CD4026BE', voltageRating: '3–18V', pkg: 'DIP-16' },
+    ic_7447:         { partCode: 'SN74LS47N', voltageRating: '5V', pkg: 'DIP-16' },
+    ic_4017:         { partCode: 'CD4017BE', voltageRating: '3–18V', pkg: 'DIP-16' },
+    ic_7490:         { partCode: 'SN74LS90N', voltageRating: '5V', pkg: 'DIP-14' },
+    ic_74595:        { partCode: 'SN74HC595N', voltageRating: '2–6V', pkg: 'DIP-16' },
+    arduino_uno:     { partCode: 'Arduino UNO R3 (ATmega328P)', voltageRating: '7–12V VIN / 5V', pkg: 'Dev Board' },
+    arduino_mega:    { partCode: 'Arduino Mega 2560 R3', voltageRating: '7–12V VIN / 5V', pkg: 'Dev Board' },
+    nrf24l01:        { partCode: 'nRF24L01+ 2.4GHz', voltageRating: '3.3V', currentRating: '12mA', pkg: '2×4 Pin Header' },
+    ws2812b_strip:   { partCode: 'WS2812B 60LED/m', voltageRating: '5V DC', currentRating: '60mA/LED', pkg: 'Flex Strip' },
+    disp_7seg_cc:    { partCode: '5161AS (CC)', voltageRating: '2.0V/seg', currentRating: '20mA/seg', pkg: '10-Pin THT' },
+    disp_7seg_ca:    { partCode: '5161BS (CA)', voltageRating: '2.0V/seg', currentRating: '20mA/seg', pkg: '10-Pin THT' },
+    disp_7seg_12v_lg:{ partCode: '4-Inch 12V 7-Seg Module', voltageRating: '12V DC', currentRating: '150mA', pkg: 'Panel Module' },
+    disp_colon_12v:  { partCode: '12V Dual-LED Colon', voltageRating: '12V DC', currentRating: '40mA', pkg: 'Panel Module' },
+    lcd_16x2:        { partCode: 'HD44780 16×2 LCD', voltageRating: '5V DC', currentRating: '120mA', pkg: '16-Pin Module' },
+    tact_switch:     { partCode: '6×6×5mm Tact Switch', voltageRating: '12V DC', currentRating: '50mA', pkg: '4-Pin THT' },
+    rocker_switch:   { partCode: 'KCD1 SPST Rocker', voltageRating: '250VAC / 12VDC', currentRating: '6A', pkg: 'Panel Mount' },
+    estop_button:    { partCode: 'LA38-11ZS E-STOP', voltageRating: '250VAC', currentRating: '10A', pkg: '22mm Panel' },
+    pb_no:           { partCode: 'Momentary NO Push', voltageRating: '12V DC', currentRating: '50mA', pkg: 'THT / Panel' },
+    pb_nc:           { partCode: 'Momentary NC Push', voltageRating: '12V DC', currentRating: '50mA', pkg: 'THT / Panel' },
+    dc_5v:           { partCode: '5V DC Regulated', voltageRating: '5V DC', currentRating: '1A', wattage: '5W', pkg: 'PSU' },
+    dc_9v:           { partCode: '9V 6F22 Battery', voltageRating: '9V DC', currentRating: '500mA', pkg: 'Battery Snap' },
+    dc_12v:          { partCode: '12V DC Adapter', voltageRating: '12V DC', currentRating: '2A', wattage: '24W', pkg: 'PSU' },
+    psu_9v_1a:       { partCode: '9V 1A Wall Adapter', voltageRating: '9V DC', currentRating: '1A', wattage: '9W', pkg: 'Wall PSU' },
+    psu_5v_20a:      { partCode: 'S-100-5 Switching PSU', voltageRating: '5V DC', currentRating: '20A', wattage: '100W', pkg: 'Metal Cage' },
+    buzzer:          { partCode: 'Active Piezo 5V', voltageRating: '5V DC', currentRating: '30mA', pkg: '12mm THT' },
+    horn_350:        { partCode: 'Vibratone 350 Horn', voltageRating: '12V/24V DC', currentRating: '1.5A', pkg: 'Industrial' },
+    dc_motor:        { partCode: '130 Hobby DC Motor', voltageRating: '3–6V DC', currentRating: '350mA', pkg: 'Brushed DC' }
+};
+
+function getCompSpecs(comp) {
+    const base = DEFAULT_PART_SPECS[comp.type] || {};
+    return {
+        partCode:      comp.partCode      ?? base.partCode      ?? '',
+        voltageRating: comp.voltageRating ?? base.voltageRating ?? '',
+        wattage:       comp.wattage       ?? base.wattage       ?? '',
+        currentRating: comp.currentRating ?? base.currentRating ?? '',
+        tolerance:     comp.tolerance     ?? base.tolerance     ?? '',
+        pkg:           comp.pkg           ?? base.pkg           ?? ''
+    };
+}
+
+function buildOrderSpecLine(comp) {
+    const def = CATALOG[comp.type] || {};
+    const sp = getCompSpecs(comp);
+    const valStr = def.hasValue ? formatValueShort(comp.value ?? def.defaultValue, def.unit) : '';
+    const parts = [comp.tag || def.defaultTag, def.name || comp.type];
+    if (sp.partCode) parts.push(sp.partCode);
+    if (valStr) parts.push(valStr);
+    if (sp.voltageRating) parts.push(sp.voltageRating);
+    if (sp.wattage) parts.push(sp.wattage);
+    if (sp.currentRating) parts.push(sp.currentRating);
+    if (sp.tolerance) parts.push(sp.tolerance);
+    if (sp.pkg) parts.push(sp.pkg);
+    return parts.filter(Boolean).join(' | ');
+}
+
 function populateInspector() {
     const empty = document.getElementById('prop-empty-state');
     const fields = document.getElementById('prop-fields-container');
@@ -4595,7 +5279,7 @@ function populateInspector() {
     const wire = state.wires.find(w => w.id === selId);
     empty.classList.add('hidden'); fields.classList.remove('hidden'); footer.classList.remove('hidden');
 
-    ['prop-value-group','prop-slider-group','prop-555-group','prop-arduino-group','prop-freq-group','prop-color-group','prop-wire-group','prop-state-group','prop-rotation-group']
+    ['prop-value-group','prop-slider-group','prop-555-group','prop-arduino-group','prop-freq-group','prop-color-group','prop-wire-group','prop-state-group','prop-specs-group','prop-rotation-group']
         .forEach(id => document.getElementById(id)?.classList.add('hidden'));
 
     if (wire) {
@@ -4615,6 +5299,16 @@ function populateInspector() {
         document.getElementById('prop-tag').value = comp.tag || '';
         document.getElementById('prop-comment').value = comp.comment || '';
         document.getElementById('prop-rotation-group').classList.remove('hidden');
+        if (!def.isLabel) {
+            const sp = getCompSpecs(comp);
+            document.getElementById('prop-specs-group').classList.remove('hidden');
+            document.getElementById('prop-part-code').value = sp.partCode;
+            document.getElementById('prop-voltage-rating').value = sp.voltageRating;
+            document.getElementById('prop-wattage').value = sp.wattage;
+            document.getElementById('prop-current-rating').value = sp.currentRating;
+            document.getElementById('prop-tolerance').value = sp.tolerance;
+            document.getElementById('prop-package').value = sp.pkg;
+        }
 
         if (def.hasValue) {
             document.getElementById('prop-value-group').classList.remove('hidden');
@@ -4645,7 +5339,7 @@ function populateInspector() {
             document.getElementById('prop-freq').value = comp.freq ?? 1.0;
             document.getElementById('prop-amp').value = comp.value ?? def.defaultValue ?? 5;
         }
-        if (def.isLed || def.is7Seg || def.isLedBar) {
+        if (def.isLed || def.is7Seg || def.is7SegLarge12v || def.isClockColon || def.isLedBar) {
             document.getElementById('prop-color-group').classList.remove('hidden');
         }
         if (def.isSwitch) {
@@ -4688,8 +5382,16 @@ function applyInspectorChanges() {
                 c.freq = Math.max(0.1, parseFloat(document.getElementById('prop-freq').value) || 1.0);
                 c.value = parseFloat(document.getElementById('prop-amp').value) || 5;
             }
-            if (def.isLed || def.is7Seg || def.isLedBar) c.color = state.inspectorDraft.color;
+            if (def.isLed || def.is7Seg || def.is7SegLarge12v || def.isClockColon || def.isLedBar) c.color = state.inspectorDraft.color;
             if (def.isSwitch) c.closed = document.getElementById('prop-latched').checked;
+            if (!def.isLabel) {
+                c.partCode = document.getElementById('prop-part-code').value.trim();
+                c.voltageRating = document.getElementById('prop-voltage-rating').value.trim();
+                c.wattage = document.getElementById('prop-wattage').value.trim();
+                c.currentRating = document.getElementById('prop-current-rating').value.trim();
+                c.tolerance = document.getElementById('prop-tolerance').value.trim();
+                c.pkg = document.getElementById('prop-package').value.trim();
+            }
         }
     }
     setInspectorDirty(false);
@@ -4713,6 +5415,8 @@ function getSymbolMiniIcon(type) {
     if (def.isHorn) return svg('text-red-500', `<rect x="10" y="7" width="24" height="22" rx="3" fill="#991b1b"/><path d="M14 14h16M14 18h16M14 22h16" stroke="#0f172a" stroke-width="1.6"/>`);
     if (def.isWallPsu) return svg('text-amber-500', `<rect x="11" y="9" width="22" height="16" rx="3" fill="currentColor" fill-opacity="0.16"/><path d="M17 4v5M27 4v5M17 25v7M27 25v7"/><text x="22" y="19" font-size="5.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold" font-family="monospace">9V1A</text>`);
     if (def.is555) return svg('text-indigo-500', `<rect x="8" y="6" width="28" height="24" rx="3" fill="currentColor" fill-opacity="0.12"/><path d="M2 11h6M2 18h6M2 25h6M36 11h6M36 18h6M36 25h6"/><text x="22" y="21" font-size="8" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold" font-family="monospace">555</text>`);
+    if (def.is7SegLarge12v) return svg('text-red-500', `<rect x="10" y="2" width="24" height="32" rx="3" fill="#0f172a" stroke="#475569"/><path d="M16 7h12M28 8v9M28 19v9M16 29h12M16 19v9M16 8v9M16 18h12" stroke="currentColor" stroke-width="2.6"/><text x="22" y="33" font-size="4.5" text-anchor="middle" fill="#22c55e" stroke="none" font-weight="bold" font-family="monospace">12V</text>`);
+    if (def.isClockColon) return svg('text-red-500', `<rect x="14" y="2" width="16" height="32" rx="3" fill="#0f172a" stroke="#475569"/><circle cx="22" cy="12" r="3" fill="currentColor" stroke="none"/><circle cx="22" cy="24" r="3" fill="currentColor" stroke="none"/>`);
     if (def.is7Seg) return svg('text-red-500', `<rect x="12" y="4" width="20" height="28" rx="3" fill="#0f172a"/><path d="M17 9h10M27 10v7M27 19v7M17 27h10M17 19v7M17 10v7M17 18h10" stroke="currentColor" stroke-width="2"/>`);
     if (def.isIC) return svg('text-sky-500', `<rect x="9" y="5" width="26" height="26" rx="3" fill="currentColor" fill-opacity="0.12"/><path d="M3 10h6M3 18h6M3 26h6M35 10h6M35 18h6M35 26h6"/><text x="22" y="21" font-size="6.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold" font-family="monospace">${def.icKind.toUpperCase()}</text>`);
     if (def.isGate) return svg('text-emerald-500', `<path d="M3 12h8M3 24h8M33 18h8"/><rect x="11" y="9" width="22" height="18" rx="3" fill="currentColor" fill-opacity="0.12"/><text x="22" y="20" font-size="6.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold" font-family="monospace">${def.gateKind}</text>`);
@@ -5101,18 +5805,23 @@ function setupCanvasInteractions() {
                 state.selectedIds.clear();
             }
             state.selectedIds.add(wireHit.wire.id);
-            const isTermAnchored = (pt) => {
+            const isCompTerm = (pt) => {
                 if (!pt) return false;
                 for (const c of state.components) {
                     for (const t of getComponentTerminalsWorld(c)) {
-                        if (Math.hypot(t.x - pt.x, t.y - pt.y) < 3) return true;
+                        if (Math.hypot(t.x - pt.x, t.y - pt.y) < 3.5) return true;
                     }
                 }
+                return false;
+            };
+            const isTermAnchored = (pt) => {
+                if (!pt) return false;
+                if (isCompTerm(pt)) return true;
                 for (const other of state.wires) {
                     if (other.id === wireHit.wire.id) continue;
                     const op = other.points || [];
                     for (let i = 0; i < op.length - 1; i++) {
-                        if (distToSegment(pt.x, pt.y, op[i].x, op[i].y, op[i + 1].x, op[i + 1].y) < 3) return true;
+                        if (distToSegment(pt.x, pt.y, op[i].x, op[i].y, op[i + 1].x, op[i + 1].y) < 3.5) return true;
                     }
                 }
                 return false;
@@ -5127,20 +5836,37 @@ function setupCanvasInteractions() {
                 if (op.length < 2) continue;
                 for (const ptIdx of [0, op.length - 1]) {
                     const ep = op[ptIdx];
+                    // Never pull an endpoint that is locked to a component terminal
+                    if (isCompTerm(ep)) continue;
                     let attached = false;
+                    let segMatch = -1;
                     if (wireHit.hitType === 'vertex') {
                         const vtx = origPts[wireHit.vertexIndex];
-                        if (vtx && Math.hypot(ep.x - vtx.x, ep.y - vtx.y) <= 3) attached = true;
+                        if (vtx && Math.hypot(ep.x - vtx.x, ep.y - vtx.y) <= 3.5) {
+                            attached = true;
+                        } else {
+                            // Also keep T-junctions on adjacent segments of an interior vertex connected
+                            const vi = wireHit.vertexIndex;
+                            if (vi > 0 && distToSegment(ep.x, ep.y, origPts[vi - 1].x, origPts[vi - 1].y, origPts[vi].x, origPts[vi].y) <= 3.5) {
+                                attached = true; segMatch = vi - 1;
+                            } else if (vi < origPts.length - 1 && distToSegment(ep.x, ep.y, origPts[vi].x, origPts[vi].y, origPts[vi + 1].x, origPts[vi + 1].y) <= 3.5) {
+                                attached = true; segMatch = vi;
+                            }
+                        }
                     } else {
                         const si = Math.max(0, Math.min(origPts.length - 2, wireHit.segIndex));
-                        if (distToSegment(ep.x, ep.y, origPts[si].x, origPts[si].y, origPts[si + 1].x, origPts[si + 1].y) <= 3) {
+                        const onAnchoredStart = (si === 0 && startAnchored && Math.hypot(ep.x - origPts[0].x, ep.y - origPts[0].y) <= 3.5);
+                        const onAnchoredEnd = (si + 1 === origPts.length - 1 && endAnchored && Math.hypot(ep.x - origPts[origPts.length - 1].x, ep.y - origPts[origPts.length - 1].y) <= 3.5);
+                        if (!onAnchoredStart && !onAnchoredEnd && distToSegment(ep.x, ep.y, origPts[si].x, origPts[si].y, origPts[si + 1].x, origPts[si + 1].y) <= 3.5) {
                             attached = true;
+                            segMatch = si;
                         }
                     }
                     if (attached) {
                         linkedWires.push({
                             wire: other,
                             ptIndex: ptIdx,
+                            segMatch,
                             origPoints: JSON.parse(JSON.stringify(op)),
                             origEnd: { x: ep.x, y: ep.y }
                         });
@@ -5303,20 +6029,26 @@ function setupCanvasInteractions() {
                 }
             }
             if (dw.linkedWires && dw.linkedWires.length > 0) {
-                let targetDx = 0, targetDy = 0, absTarget = null;
-                if (dw.mode === 'vertex') {
-                    const vi = dw.vertexIndex;
-                    absTarget = { x: snapVal(orig[vi].x + dx), y: snapVal(orig[vi].y + dy) };
-                } else {
-                    const si = Math.max(0, Math.min(orig.length - 2, dw.segIndex));
-                    const isHoriz = Math.abs(orig[si].y - orig[si + 1].y) <= Math.abs(orig[si].x - orig[si + 1].x);
-                    if (isHoriz) targetDy = dy;
-                    else targetDx = dx;
-                }
+                const draggedPts = dw.wire.points || [];
                 for (const att of dw.linkedWires) {
                     att.wire.points = JSON.parse(JSON.stringify(att.origPoints));
-                    const nx = absTarget ? absTarget.x : att.origEnd.x + targetDx;
-                    const ny = absTarget ? absTarget.y : att.origEnd.y + targetDy;
+                    let nx = att.origEnd.x, ny = att.origEnd.y;
+                    if (dw.mode === 'vertex' && att.segMatch < 0) {
+                        const vi = dw.vertexIndex;
+                        nx = snapVal(orig[vi].x + dx);
+                        ny = snapVal(orig[vi].y + dy);
+                    } else if (draggedPts.length >= 2) {
+                        // Project the junction cleanly onto the dragged wire's updated geometry
+                        let best = null, bestD = Infinity;
+                        for (let s = 0; s < draggedPts.length - 1; s++) {
+                            const proj = projectPointToSegment(att.origEnd.x, att.origEnd.y, draggedPts[s].x, draggedPts[s].y, draggedPts[s + 1].x, draggedPts[s + 1].y);
+                            if (proj.dist < bestD) { bestD = proj.dist; best = proj; }
+                        }
+                        if (best) {
+                            nx = Math.round(best.x);
+                            ny = Math.round(best.y);
+                        }
+                    }
                     const endIdx = att.ptIndex === 0 ? 0 : att.wire.points.length - 1;
                     moveWireEndpointOrthogonal(att.wire, endIdx, nx, ny);
                 }
@@ -5602,6 +6334,19 @@ window.addEventListener('load', () => {
     document.getElementById('btn-import-json').addEventListener('click', () => { fileMenu.classList.add('hidden'); const i = document.getElementById('input-import-json'); i.value = ''; i.click(); });
     document.getElementById('input-import-json').addEventListener('change', (e) => { if (e.target.files?.[0]) importSchematicFromJsonFile(e.target.files[0]); e.target.value = ''; });
     document.getElementById('btn-export-png').addEventListener('click', () => { fileMenu.classList.add('hidden'); exportSchematicToPng(); });
+    document.getElementById('btn-export-bom')?.addEventListener('click', () => { fileMenu.classList.add('hidden'); openBomPreviewModal('pdf'); });
+    document.getElementById('btn-close-bom-preview')?.addEventListener('click', closeBomPreviewModal);
+    document.getElementById('btn-cancel-bom-preview')?.addEventListener('click', closeBomPreviewModal);
+    document.getElementById('btn-bom-fmt-jpg')?.addEventListener('click', () => setBomPreviewFormat('jpg'));
+    document.getElementById('btn-bom-fmt-pdf')?.addEventListener('click', () => setBomPreviewFormat('pdf'));
+    document.getElementById('bom-preview-modal')?.addEventListener('click', (e) => { if (e.target.id === 'bom-preview-modal') closeBomPreviewModal(); });
+    document.getElementById('btn-confirm-bom-export')?.addEventListener('click', () => {
+        const c = _bomPreviewCache;
+        const fmt = _bomPreviewFormat;
+        closeBomPreviewModal();
+        if (fmt === 'jpg') exportBomToJpg(c);
+        else exportBomToPdf(c);
+    });
     document.getElementById('btn-clear-canvas').addEventListener('click', () => {
         fileMenu.classList.add('hidden'); if (state.isSimulating) stopSimulation();
         state.components = []; state.wires = []; state.selectedIds.clear(); pushHistory(); render(); showToast('Canvas cleared');
@@ -5613,6 +6358,29 @@ window.addEventListener('load', () => {
     });
     document.querySelectorAll('#prop-color-swatches button').forEach(b => b.addEventListener('click', () => { if (state.inspectorDraft) { state.inspectorDraft.color = b.dataset.color; setInspectorDirty(true); } }));
     document.querySelectorAll('.rot-btn').forEach(b => b.addEventListener('click', () => { if (state.inspectorDraft) { state.inspectorDraft.rotation = parseInt(b.dataset.rot, 10) || 0; setInspectorDirty(true); } }));
+    ['prop-part-code','prop-voltage-rating','prop-wattage','prop-current-rating','prop-tolerance','prop-package'].forEach(id => {
+        document.getElementById(id)?.addEventListener('input', () => setInspectorDirty(true));
+    });
+    document.getElementById('prop-btn-copy-spec')?.addEventListener('click', () => {
+        if (!state.inspectorDraft || state.inspectorDraft.kind !== 'comp') return;
+        const c = state.components.find(x => x.id === state.inspectorDraft.id);
+        if (!c) return;
+        const tempComp = {
+            ...c,
+            partCode: document.getElementById('prop-part-code').value.trim(),
+            voltageRating: document.getElementById('prop-voltage-rating').value.trim(),
+            wattage: document.getElementById('prop-wattage').value.trim(),
+            currentRating: document.getElementById('prop-current-rating').value.trim(),
+            tolerance: document.getElementById('prop-tolerance').value.trim(),
+            pkg: document.getElementById('prop-package').value.trim()
+        };
+        const line = buildOrderSpecLine(tempComp);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(line).then(() => showToast('Copied spec: ' + line)).catch(() => showToast(line));
+        } else {
+            showToast(line);
+        }
+    });
     document.getElementById('prop-btn-apply').addEventListener('click', applyInspectorChanges);
     document.getElementById('prop-btn-reset').addEventListener('click', () => { populateInspector(); showToast('Draft reset'); });
     document.getElementById('prop-btn-dup').addEventListener('click', duplicateSelected);
@@ -5634,6 +6402,7 @@ window.addEventListener('load', () => {
     });
 
     window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { const bm = document.getElementById('bom-preview-modal'); if (bm && !bm.classList.contains('hidden')) { e.preventDefault(); closeBomPreviewModal(); return; } }
         if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'v') { e.preventDefault(); openOwnershipModal(); return; }
         if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) return;
         if (e.code === 'Space') { state.spacePressed = true; return; }
