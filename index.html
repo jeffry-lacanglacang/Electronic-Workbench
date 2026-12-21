@@ -295,7 +295,7 @@
                     <span id="wire-color-swatch" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-white dark:border-slate-900 ring-1 ring-slate-400/60 dark:ring-slate-500/70 shadow-sm pointer-events-none shrink-0" style="background: #d97706;"></span>
                     <svg id="wire-color-chevron" class="w-3 h-3 text-slate-500 dark:text-slate-400 pointer-events-none shrink-0 transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
                 </button>
-                <div id="menu-wire-color" class="hidden fixed md:absolute left-2 md:left-0 top-[44px] md:top-auto md:mt-1.5 w-56 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-2 z-50">
+                <div id="menu-wire-color" class="hidden fixed md:absolute left-2 md:left-0 top-[44px] md:top-full md:mt-1.5 w-56 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-2 z-50">
                     <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Wire Color / Potential</div>
                     <div id="wire-color-list" class="grid grid-cols-1 gap-0.5 mt-1 max-h-[60vh] overflow-y-auto"></div>
                 </div>
@@ -332,7 +332,7 @@
                     <svg class="w-5 h-5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/></svg>
                     <span class="hidden lg:inline">File</span>
                 </button>
-                <div id="menu-file" class="hidden fixed md:absolute right-2 md:right-0 top-[44px] md:top-auto md:mt-1.5 w-72 max-h-[82vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-2 z-50 space-y-1">
+                <div id="menu-file" class="hidden fixed md:absolute right-2 md:right-0 top-[44px] md:top-full md:mt-1.5 w-72 max-h-[82vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 p-2 z-50 space-y-1">
                     <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Circuit Templates</div>
                     <button type="button" data-template="counter_7seg" class="tpl-btn touch-target w-full flex items-center justify-between text-left px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50/70 dark:bg-blue-950/50 text-blue-900 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900/60">
                         <span>1. 555 + 4026 → 7-Seg Counter</span>
@@ -357,6 +357,10 @@
                     <button type="button" data-template="npn_driver" class="tpl-btn touch-target w-full flex items-center justify-between text-left px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50/70 dark:bg-blue-950/50 text-blue-900 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900/60">
                         <span>6. NPN Transistor LED Driver</span>
                         <span class="font-mono text-[10px] opacity-75">BJT</span>
+                    </button>
+                    <button type="button" data-template="scoreboard_full" class="tpl-btn touch-target w-full flex items-center justify-between text-left px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50/70 dark:bg-blue-950/50 text-blue-900 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900/60">
+                        <span>7. Basketball Scoreboard (Full)</span>
+                        <span class="font-mono text-[10px] opacity-75">RF</span>
                     </button>
 
                     <div class="border-t border-slate-200 dark:border-slate-800 my-1"></div>
@@ -418,7 +422,7 @@
             <div class="p-2.5 border-b border-slate-200 dark:border-cad-borderDark space-y-2 shrink-0">
                 <div class="relative">
                     <svg class="w-4 h-4 absolute left-3 top-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    <input id="palette-search" type="text" placeholder="Search 60+ components (555, 7-seg...)" class="touch-target w-full pl-9 pr-3 py-2 text-xs bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input id="palette-search" type="text" placeholder="Search components (Arduino, nRF24, WS2812B...)" class="touch-target w-full pl-9 pr-3 py-2 text-xs bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div id="palette-cat-chips" class="flex gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
             </div>
@@ -542,6 +546,24 @@
                         <span id="prop-slider-readout" class="font-mono font-bold text-cyan-700 dark:text-cyan-300">50%</span>
                     </div>
                     <input id="prop-slider" type="range" min="0" max="100" value="50" class="w-full accent-blue-600 cursor-pointer">
+                </div>
+
+                <!-- ARDUINO SETTINGS -->
+                <div id="prop-arduino-group" class="hidden space-y-2.5 p-3 rounded-xl bg-teal-50 dark:bg-slate-800 border border-teal-200 dark:border-teal-500/60">
+                    <div class="font-bold text-teal-900 dark:text-teal-200">Arduino Sketch Mode</div>
+                    <div>
+                        <label class="block font-semibold mb-1">Preset Mode</label>
+                        <select id="prop-arduino-mode" class="touch-target w-full px-2.5 py-2 font-mono font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-500 rounded-xl">
+                            <option value="blink">Blink (D13 Onboard LED)</option>
+                            <option value="chaser">LED Chaser (Digital Pins)</option>
+                            <option value="rf_tx">RF / SPI + WS2812B Signal</option>
+                            <option value="idle">Power Rails Only (Idle)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Speed / Frequency (Hz)</label>
+                        <input id="prop-arduino-freq" type="number" step="0.1" min="0.1" max="20" value="1.0" class="touch-target w-full px-2.5 py-2 font-mono font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-500 rounded-xl">
+                    </div>
                 </div>
 
                 <!-- 555 TIMER SETTINGS -->
@@ -719,6 +741,7 @@ const COMPONENT_CATEGORIES = [
     { id: 'diodes',      name: 'Diodes & LEDs' },
     { id: 'transistors', name: 'Transistors & Relays' },
     { id: 'ics',         name: '555 & Logic ICs' },
+    { id: 'arduino',     name: 'Arduino & RF' },
     { id: 'displays',    name: '7-Seg & Outputs' },
     { id: 'meters',      name: 'Meters & Labels' }
 ];
@@ -779,6 +802,16 @@ const CATALOG = {
         isSource: true, sourceKind: 'ac', defaultValue: 12, unit: 'V', defaultFreq: 1.5, hasFreq: true,
         terminals: [{ id: '1', label: '~1', x: 0, y: -40 }, { id: '2', label: '~2', x: 0, y: 40 }]
     },
+    'psu_9v_1a': {
+        cat: 'sources', name: '9V 1A Wall Supply', defaultTag: 'PSU1', width: 80, height: 80,
+        isSource: true, sourceKind: 'dc', defaultValue: 9, unit: 'V', hasValue: true, isWallPsu: true,
+        terminals: [{ id: '+', label: '+9V', x: -20, y: 40 }, { id: '-', label: 'GND', x: 20, y: 40 }]
+    },
+    'psu_5v_20a': {
+        cat: 'sources', name: '5V 20A Power Supply', defaultTag: 'PSU2', width: 100, height: 80,
+        isSource: true, sourceKind: 'dc', defaultValue: 5, unit: 'V', hasValue: true, isSwitchingPsu: true,
+        terminals: [{ id: '+', label: '+5V', x: -20, y: 40 }, { id: '-', label: 'GND', x: 20, y: 40 }]
+    },
     'clock_gen': {
         cat: 'sources', name: 'Clock Pulse Gen', defaultTag: 'CLK', width: 60, height: 40,
         isSource: true, sourceKind: 'clock', defaultValue: 5, defaultFreq: 1.0, hasFreq: true,
@@ -835,6 +868,16 @@ const CATALOG = {
     'spst': {
         cat: 'switches', name: 'Toggle Switch SPST', defaultTag: 'SW3', width: 40, height: 80,
         isSwitch: true, switchType: 'toggle', defaultClosed: false,
+        terminals: [{ id: '1', label: '1', x: 0, y: -40 }, { id: '2', label: '2', x: 0, y: 40 }]
+    },
+    'rocker_switch': {
+        cat: 'switches', name: 'Rocker Switch', defaultTag: 'RK1', width: 60, height: 80,
+        isSwitch: true, switchType: 'toggle', defaultClosed: false, isRocker: true,
+        terminals: [{ id: '1', label: '1', x: 0, y: -40 }, { id: '2', label: '2', x: 0, y: 40 }]
+    },
+    'tact_switch': {
+        cat: 'switches', name: 'Tactile Switch (Top)', defaultTag: 'TACT1', width: 60, height: 80,
+        isSwitch: true, switchType: 'momentary_no', defaultClosed: false, isTactile: true,
         terminals: [{ id: '1', label: '1', x: 0, y: -40 }, { id: '2', label: '2', x: 0, y: 40 }]
     },
     'spdt': {
@@ -1173,6 +1216,25 @@ const CATALOG = {
             { id: 'dp', label: 'dp', x: -50, y: 40 }
         ]
     },
+    'lcd_16x2': {
+        cat: 'displays', name: '16×2 Character LCD', defaultTag: 'LCD1', width: 200, height: 100,
+        isLcd16x2: true,
+        terminals: [
+            { id: 'VDD', label: '5V',  x: -100, y: -40 },
+            { id: 'VSS', label: 'GND', x: -100, y: -20 },
+            { id: 'RS',  label: 'RS',  x: -100, y: 0 },
+            { id: 'E',   label: 'E',   x: -100, y: 20 },
+            { id: 'D4',  label: 'D4',  x: 100, y: -40 },
+            { id: 'D5',  label: 'D5',  x: 100, y: -20 },
+            { id: 'D6',  label: 'D6',  x: 100, y: 0 },
+            { id: 'D7',  label: 'D7',  x: 100, y: 20 }
+        ]
+    },
+    'horn_350': {
+        cat: 'displays', name: 'Vibratone 350 Horn', defaultTag: 'HRN1', width: 80, height: 80,
+        isBuzzer: true, isHorn: true,
+        terminals: [{ id: '+', label: '+', x: 0, y: -40 }, { id: '-', label: '-', x: 0, y: 40 }]
+    },
     'buzzer': {
         cat: 'displays', name: 'Piezo Buzzer', defaultTag: 'BZ1', width: 60, height: 80,
         isBuzzer: true,
@@ -1209,6 +1271,105 @@ const CATALOG = {
         cat: 'meters', name: 'Mini Oscilloscope', defaultTag: 'OSC1', width: 160, height: 100,
         isScope: true,
         terminals: [{ id: 'CH1', label: 'CH1', x: -80, y: -20 }, { id: 'GND', label: 'GND', x: -80, y: 20 }]
+    },
+    'arduino_uno': {
+        cat: 'arduino', name: 'Arduino UNO R3', defaultTag: 'UNO1', width: 160, height: 220,
+        isArduino: true, boardKind: 'uno', defaultArduinoMode: 'blink', defaultFreq: 1.0,
+        terminals: [
+            { id: 'VIN', label: 'VIN', x: -80, y: -100 },
+            { id: '5V',  label: '5V',  x: -80, y: -80 },
+            { id: '3V3', label: '3V3', x: -80, y: -60 },
+            { id: 'GND', label: 'GND', x: -80, y: -40 },
+            { id: 'A0',  label: 'A0',  x: -80, y: 0 },
+            { id: 'A1',  label: 'A1',  x: -80, y: 20 },
+            { id: 'A2',  label: 'A2',  x: -80, y: 40 },
+            { id: 'A3',  label: 'A3',  x: -80, y: 60 },
+            { id: 'A4',  label: 'A4',  x: -80, y: 80 },
+            { id: 'A5',  label: 'A5',  x: -80, y: 100 },
+            { id: 'D13', label: 'D13', x: 80, y: -100 },
+            { id: 'D12', label: 'D12', x: 80, y: -80 },
+            { id: 'D11', label: 'D11', x: 80, y: -60 },
+            { id: 'D10', label: 'D10', x: 80, y: -40 },
+            { id: 'D9',  label: 'D9',  x: 80, y: -20 },
+            { id: 'D8',  label: 'D8',  x: 80, y: 0 },
+            { id: 'D7',  label: 'D7',  x: 80, y: 20 },
+            { id: 'D6',  label: 'D6',  x: 80, y: 40 },
+            { id: 'D5',  label: 'D5',  x: 80, y: 60 },
+            { id: 'D4',  label: 'D4',  x: 80, y: 80 },
+            { id: 'D3',  label: 'D3',  x: 80, y: 100 }
+        ]
+    },
+    'arduino_mega': {
+        cat: 'arduino', name: 'Arduino Mega 2560', defaultTag: 'MEGA1', width: 200, height: 260,
+        isArduino: true, boardKind: 'mega', defaultArduinoMode: 'blink', defaultFreq: 1.0,
+        terminals: [
+            { id: 'VIN', label: 'VIN', x: -100, y: -120 },
+            { id: '5V',  label: '5V',  x: -100, y: -100 },
+            { id: '3V3', label: '3V3', x: -100, y: -80 },
+            { id: 'GND', label: 'GND', x: -100, y: -60 },
+            { id: 'A0',  label: 'A0',  x: -100, y: -20 },
+            { id: 'A1',  label: 'A1',  x: -100, y: 0 },
+            { id: 'A2',  label: 'A2',  x: -100, y: 20 },
+            { id: 'A3',  label: 'A3',  x: -100, y: 40 },
+            { id: 'A4',  label: 'A4',  x: -100, y: 60 },
+            { id: 'A5',  label: 'A5',  x: -100, y: 80 },
+            { id: 'A6',  label: 'A6',  x: -100, y: 100 },
+            { id: 'A7',  label: 'A7',  x: -100, y: 120 },
+            { id: 'D53', label: 'D53 SS',   x: 100, y: -120 },
+            { id: 'D52', label: 'D52 SCK',  x: 100, y: -100 },
+            { id: 'D51', label: 'D51 MOSI', x: 100, y: -80 },
+            { id: 'D50', label: 'D50 MISO', x: 100, y: -60 },
+            { id: 'D13', label: 'D13', x: 100, y: -20 },
+            { id: 'D12', label: 'D12', x: 100, y: 0 },
+            { id: 'D11', label: 'D11', x: 100, y: 20 },
+            { id: 'D10', label: 'D10', x: 100, y: 40 },
+            { id: 'D9',  label: 'D9',  x: 100, y: 60 },
+            { id: 'D8',  label: 'D8',  x: 100, y: 80 },
+            { id: 'D7',  label: 'D7',  x: 100, y: 100 },
+            { id: 'D6',  label: 'D6',  x: 100, y: 120 }
+        ]
+    },
+    'nrf24l01': {
+        cat: 'arduino', name: 'nRF24L01+ RF Breakout', defaultTag: 'RF1', width: 120, height: 160,
+        isRF: true,
+        terminals: [
+            { id: 'VCC',  label: '3V3',  x: -60, y: -60 },
+            { id: 'GND',  label: 'GND',  x: -60, y: -40 },
+            { id: 'CE',   label: 'CE',   x: -60, y: 0 },
+            { id: 'CSN',  label: 'CSN',  x: -60, y: 20 },
+            { id: 'SCK',  label: 'SCK',  x: 60, y: -60 },
+            { id: 'MOSI', label: 'MOSI', x: 60, y: -40 },
+            { id: 'MISO', label: 'MISO', x: 60, y: -20 },
+            { id: 'IRQ',  label: 'IRQ',  x: 60, y: 20 }
+        ]
+    },
+    'custom_pcb': {
+        cat: 'arduino', name: 'Custom PCB', defaultTag: 'PCB1', width: 120, height: 120,
+        isCustomPCB: true,
+        terminals: [
+            { id: 'P1',  label: 'P1',  x: -60, y: -40 },
+            { id: 'P2',  label: 'P2',  x: -60, y: -20 },
+            { id: 'P3',  label: 'P3',  x: -60, y: 0 },
+            { id: 'P4',  label: 'P4',  x: -60, y: 20 },
+            { id: 'P5',  label: 'P5',  x: -60, y: 40 },
+            { id: 'P6',  label: 'P6',  x: 60, y: -40 },
+            { id: 'P7',  label: 'P7',  x: 60, y: -20 },
+            { id: 'P8',  label: 'P8',  x: 60, y: 0 },
+            { id: 'P9',  label: 'P9',  x: 60, y: 20 },
+            { id: 'P10', label: 'P10', x: 60, y: 40 }
+        ]
+    },
+    'ws2812b_strip': {
+        cat: 'displays', name: 'WS2812B LED Strip (60/m)', defaultTag: 'STRIP1', width: 200, height: 80,
+        isLedStrip: true, defaultColor: '#22c55e',
+        terminals: [
+            { id: '5V',    label: '5V',   x: -100, y: -20 },
+            { id: 'DIN',   label: 'DIN',  x: -100, y: 0 },
+            { id: 'GND',   label: 'GND',  x: -100, y: 20 },
+            { id: '5V_O',  label: '5V',   x: 100,  y: -20 },
+            { id: 'DOUT',  label: 'DOUT', x: 100,  y: 0 },
+            { id: 'GND_O', label: 'GND',  x: 100,  y: 20 }
+        ]
     },
     'text_label': {
         cat: 'meters', name: 'Text Annotation', defaultTag: 'NOTE', width: 120, height: 40,
@@ -1256,6 +1417,7 @@ const state = {
         icState: {},
         scopeBuffers: {},
         buzzerActive: false,
+        scoreboard: null,
         motorAngle: 0,
         lastTick: 0,
         _findRoot: null
@@ -1389,6 +1551,7 @@ function makeComp(type, tag, x, y, extra = {}) {
         value: def.defaultValue !== undefined ? def.defaultValue : 1000,
         slider: def.defaultSlider !== undefined ? def.defaultSlider : 50,
         mode555: def.defaultMode || 'astable',
+        arduinoMode: def.defaultArduinoMode || 'blink',
         freq: def.defaultFreq || 1.5,
         duty: def.defaultDuty || 50,
         color: def.defaultColor || '#22c55e',
@@ -1582,6 +1745,130 @@ function buildTemplate(key) {
                 makeWire('OUT', [[400, 220], [470, 220]]),
                 makeWire('OUT', [[400, 300], [470, 300]]),
                 makeWire('OUT', [[400, 380], [470, 380]])
+            ]
+        };
+    }
+
+    if (key === 'scoreboard_full') {
+        const dx = 980; // Main Unit cleanly separated to the right of Controller
+        return {
+            name: 'Basketball Scoreboard (Controller + Main Unit)',
+            components: [
+                // --- LEFT: CONTROLLER (MEGA 2560 + LCD + nRF24L01+ + SWITCHES) ---
+                makeComp('text_label', 'TITLE_CTRL', 460, 0, { comment: 'CONTROLLER (MEGA 2560 + LCD + nRF24L01+)' }),
+                makeComp('psu_9v_1a', 'PSU1', 100, 80, { value: 9 }),
+                makeComp('arduino_mega', 'U2', 260, 300, { arduinoMode: 'rf_tx', freq: 1.5 }),
+                makeComp('lcd_16x2', 'U3', 620, 140, { comment: 'HOME 00  AWAY 00' }),
+                makeComp('nrf24l01', 'M2', 620, 440),
+                makeComp('buzzer', 'BUZ1', 820, 320),
+                makeComp('vcc_rail', 'SW_VCC', 60, 440, { value: 5 }),
+                makeComp('rocker_switch', 'SW1', 120, 500, { closed: true, comment: 'TIME' }),
+                makeComp('tact_switch', 'KEY1', 180, 500, { comment: 'HORN' }),
+                makeComp('tact_switch', 'KEY2', 240, 500, { comment: 'HOME +' }),
+                makeComp('tact_switch', 'KEY4', 300, 500, { comment: 'HOME -' }),
+                makeComp('tact_switch', 'KEY3', 360, 500, { comment: 'AWAY +' }),
+                makeComp('tact_switch', 'KEY5', 420, 500, { comment: 'AWAY -' }),
+
+                // --- RIGHT: SCOREBOARD MAIN UNIT (UNO + LCD + nRF24L01+ + WS2812B + HORN) ---
+                makeComp('text_label', 'TITLE_MAIN', dx + 460, 0, { comment: 'SCOREBOARD MAIN (UNO + LCD + nRF24L01+ + WS2812B + HORN)' }),
+                makeComp('psu_9v_1a', 'PSU3', dx + 100, 80, { value: 9 }),
+                makeComp('arduino_uno', 'PCB1', dx + 260, 260, { arduinoMode: 'rf_tx', freq: 1.5 }),
+                makeComp('relay_spdt', 'K1', dx + 560, 120),
+                makeComp('horn_350', 'HRN1', dx + 780, 120),
+                makeComp('lcd_16x2', 'U4', dx + 640, 280, { comment: 'HOME 00  AWAY 00' }),
+                makeComp('nrf24l01', 'M1', dx + 620, 460),
+                makeComp('psu_5v_20a', 'PSU2', dx + 140, 460, { value: 5 }),
+                makeComp('ws2812b_strip', 'STRIP1', dx + 480, 620)
+            ],
+            wires: [
+                // =========================================================
+                // CONTROLLER WIRING (LEFT) — strictly separated VCC / GND
+                // =========================================================
+                // PSU1 +9V (80,120) -> MEGA VIN (160,180)
+                makeWire('VCC',  [[80, 120], [80, 180], [160, 180]]),
+                // PSU1 GND (120,120) -> MEGA GND (160,240)
+                makeWire('GND',  [[120, 120], [120, 240], [160, 240]]),
+
+                // MEGA 5V (160,200) -> LCD U3 VDD (520,100) via upper lane y=60
+                makeWire('VCC',  [[160, 200], [140, 200], [140, 60], [480, 60], [480, 100], [520, 100]]),
+                // MEGA GND (160,240) -> LCD U3 VSS (520,120) via separate lane y=40
+                makeWire('GND',  [[160, 240], [40, 240], [40, 40], [500, 40], [500, 120], [520, 120]]),
+
+                // MEGA D7 (360,400) -> LCD U3 E (520,160)
+                makeWire('DATA', [[360, 400], [440, 400], [440, 160], [520, 160]]),
+                // MEGA D6 (360,420) -> LCD U3 RS (520,140)
+                makeWire('DATA', [[360, 420], [460, 420], [460, 140], [520, 140]]),
+
+                // MEGA 3V3 (160,220) -> nRF24 M2 VCC (560,380) via x=60
+                makeWire('VCC',  [[160, 220], [50, 220], [50, 430], [540, 430], [540, 380], [560, 380]]),
+                // MEGA GND (40,240) -> nRF24 M2 GND (560,400) via x=20 bottom lane y=640
+                makeWire('GND',  [[40, 240], [20, 240], [20, 640], [520, 640], [520, 400], [560, 400]]),
+
+                // MEGA SPI (D53..D50) -> nRF24 M2
+                makeWire('SIG',  [[360, 180], [480, 180], [480, 460], [560, 460]]),   // D53 -> CSN
+                makeWire('CLK',  [[360, 200], [740, 200], [740, 380], [680, 380]]),   // D52 -> SCK
+                makeWire('DATA', [[360, 220], [760, 220], [760, 400], [680, 400]]),   // D51 -> MOSI
+                makeWire('OUT',  [[360, 240], [780, 240], [780, 420], [680, 420]]),   // D50 -> MISO
+
+                // MEGA D13 (360,280) -> Buzzer BUZ1 + (820,280)
+                makeWire('OUT',  [[360, 280], [820, 280]]),
+                // Buzzer BUZ1 - (820,360) -> GND bottom lane y=640 (never touches SW_VCC!)
+                makeWire('GND',  [[820, 360], [820, 640], [520, 640]]),
+
+                // Control Switches: SW_VCC +5V (60,460) -> top pins of SW1..KEY5
+                makeWire('VCC',  [[60, 460], [420, 460]]),
+                // Switch bottom pins -> MEGA A0..A5 via distinct outer-left lanes (all clear of x=20 GND)
+                makeWire('SIG',  [[120, 540], [120, 550], [0, 550], [0, 340], [160, 340]]),      // SW1 TIME -> A3
+                makeWire('SIG',  [[180, 540], [180, 560], [-10, 560], [-10, 320], [160, 320]]),  // KEY1 HORN -> A2
+                makeWire('DATA', [[240, 540], [240, 570], [-20, 570], [-20, 280], [160, 280]]),  // KEY2 HOME+1 -> A0
+                makeWire('DATA', [[300, 540], [300, 580], [-30, 580], [-30, 360], [160, 360]]),  // KEY4 HOME-1 -> A4
+                makeWire('OUT',  [[360, 540], [360, 590], [-40, 590], [-40, 300], [160, 300]]),  // KEY3 AWAY+1 -> A1
+                makeWire('OUT',  [[420, 540], [420, 600], [-50, 600], [-50, 380], [160, 380]]),  // KEY5 AWAY-1 -> A5
+
+                // =========================================================
+                // SCOREBOARD MAIN UNIT (RIGHT) — strictly separated nets
+                // =========================================================
+                // PSU3 +9V (dx+80,120) -> UNO VIN (dx+180,160)
+                makeWire('VCC',  [[dx + 80, 120], [dx + 80, 160], [dx + 180, 160]]),
+                // PSU3 GND (dx+120,120) -> UNO GND (dx+180,220)
+                makeWire('GND',  [[dx + 120, 120], [dx + 120, 220], [dx + 180, 220]]),
+
+                // UNO 5V (dx+180,180) -> LCD U4 VDD (dx+540,240)
+                makeWire('VCC',  [[dx + 180, 180], [dx + 160, 180], [dx + 160, 40], [dx + 480, 40], [dx + 480, 240], [dx + 540, 240]]),
+                // UNO GND (dx+180,220) -> LCD U4 VSS (dx+540,260) via clean lane
+                makeWire('GND',  [[dx + 180, 220], [dx + 60, 220], [dx + 60, 20], [dx + 500, 20], [dx + 500, 260], [dx + 540, 260]]),
+
+                // UNO D5 (dx+340,320) -> LCD U4 RS (dx+540,280)
+                makeWire('DATA', [[dx + 340, 320], [dx + 440, 320], [dx + 440, 280], [dx + 540, 280]]),
+                // UNO D4 (dx+340,340) -> LCD U4 E (dx+540,300)
+                makeWire('DATA', [[dx + 340, 340], [dx + 460, 340], [dx + 460, 300], [dx + 540, 300]]),
+
+                // UNO 3V3 (dx+180,200) -> nRF24 M1 VCC (dx+560,400) via x=dx+140
+                makeWire('VCC',  [[dx + 180, 200], [dx + 140, 200], [dx + 140, 380], [dx + 540, 380], [dx + 540, 400], [dx + 560, 400]]),
+                // UNO GND (dx+60,220) -> nRF24 M1 GND (dx+560,420) via x=dx+40
+                makeWire('GND',  [[dx + 60, 220], [dx + 40, 220], [dx + 40, 560], [dx + 520, 560], [dx + 520, 420], [dx + 560, 420]]),
+
+                // UNO SPI -> nRF24 M1 (D9->CE, D10->CSN, D13->SCK, D11->MOSI, D12->MISO)
+                makeWire('SIG',  [[dx + 340, 240], [dx + 400, 240], [dx + 400, 460], [dx + 560, 460]]),
+                makeWire('SIG',  [[dx + 340, 220], [dx + 420, 220], [dx + 420, 480], [dx + 560, 480]]),
+                makeWire('CLK',  [[dx + 340, 160], [dx + 460, 160], [dx + 460, 190], [dx + 760, 190], [dx + 760, 400], [dx + 680, 400]]),
+                makeWire('DATA', [[dx + 340, 200], [dx + 440, 200], [dx + 440, 210], [dx + 780, 210], [dx + 780, 420], [dx + 680, 420]]),
+                makeWire('OUT',  [[dx + 340, 180], [dx + 450, 180], [dx + 450, 200], [dx + 800, 200], [dx + 800, 440], [dx + 680, 440]]),
+
+                // Relay K1 coil: UNO D8 (dx+340,260) -> K1.A1 (dx+520,80), K1.A2 (dx+520,160) -> GND
+                makeWire('OUT',  [[dx + 340, 260], [dx + 380, 260], [dx + 380, 80], [dx + 520, 80]]),
+                makeWire('GND',  [[dx + 500, 160], [dx + 520, 160]]),
+
+                // Powered Horn Loop: PSU3 +9V (dx+80,120) -> K1.COM (dx+580,80) -> K1.NO (dx+600,160) -> HRN1.+ (dx+780,80)
+                makeWire('VCC',  [[dx + 80, 120], [dx + 80, 50], [dx + 580, 50], [dx + 580, 80]]),
+                makeWire('AC',   [[dx + 600, 160], [dx + 640, 160], [dx + 640, 80], [dx + 780, 80]]),
+                makeWire('GND',  [[dx + 780, 160], [dx + 820, 160], [dx + 820, 560], [dx + 520, 560]]),
+
+                // 5V 20A PSU -> WS2812B Strip (separate power rail at bottom)
+                makeWire('VCC',  [[dx + 120, 500], [dx + 120, 600], [dx + 380, 600]]),
+                makeWire('GND',  [[dx + 160, 500], [dx + 160, 640], [dx + 380, 640]]),
+                // UNO D6 (dx+340,300) -> WS2812B DIN (dx+380,620)
+                makeWire('DATA', [[dx + 340, 300], [dx + 360, 300], [dx + 360, 620], [dx + 380, 620]])
             ]
         };
     }
@@ -2396,6 +2683,139 @@ function stepSimulation(dt) {
             if (isLast) rt.icState[comp.id] = { out: y };
         }
 
+        // Arduino UNO / Mega 2560
+        for (const comp of state.components) {
+            const def = CATALOG[comp.type];
+            const tMap = compTermKeys.get(comp.id);
+            if (!def || !def.isArduino || !tMap) continue;
+            if (!rt.icState[comp.id]) rt.icState[comp.id] = { phase: 0, step: 0, d13: false, powered: true };
+            const s = rt.icState[comp.id];
+
+            const vin = getNetV(tMap['VIN']);
+            const powered = (vin === null ? true : vin >= 4.5);
+            s.powered = powered;
+            if (powered) {
+                driveNet(tMap['5V'], 5.0, 2);
+                driveNet(tMap['3V3'], 3.3, 2);
+                driveNet(tMap['GND'], 0, 2);
+                const mode = comp.arduinoMode || 'blink';
+                const freq = Math.max(0.1, Number(comp.freq || 1.0));
+                if (pass === 0 && mode !== 'idle') {
+                    s.phase = (s.phase + safeDt * freq) % 1;
+                    s.step = Math.floor(rt.simTime * freq) % 11;
+                    anyAnimated = true;
+                }
+                if (mode === 'blink') {
+                    s.d13 = s.phase < 0.5;
+                    driveNet(tMap['D13'], s.d13 ? 5 : 0, 2);
+                } else if (mode === 'chaser') {
+                    const chPins = def.boardKind === 'mega'
+                        ? ['D13','D12','D11','D10','D9','D8','D7','D6']
+                        : ['D13','D12','D11','D10','D9','D8','D7','D6','D5','D4','D3'];
+                    const activeIdx = s.step % chPins.length;
+                    chPins.forEach((p, idx) => driveNet(tMap[p], idx === activeIdx ? 5 : 0, 2));
+                    s.d13 = activeIdx === 0;
+                } else if (mode === 'rf_tx') {
+                    const pulse = s.phase < 0.5;
+                    if (def.boardKind === 'mega') {
+                        // Read control switches on A0 (HOME +), A4 (HOME -), A1 (AWAY +), A5 (AWAY -), A2 (HORN), A3 (TIME)
+                        const a0 = (getNetV(tMap['A0']) ?? 0) > 1.8;
+                        const a1 = (getNetV(tMap['A1']) ?? 0) > 1.8;
+                        const a2 = (getNetV(tMap['A2']) ?? 0) > 1.8;
+                        const a3 = (getNetV(tMap['A3']) ?? 0) > 1.8;
+                        const a4 = (getNetV(tMap['A4']) ?? 0) > 1.8;
+                        const a5 = (getNetV(tMap['A5']) ?? 0) > 1.8;
+                        if (!rt.scoreboard) {
+                            rt.scoreboard = { home: 0, guest: 0, clockSec: 252, horn: false, running: true, prevH: false, prevHm: false, prevG: false, prevGm: false };
+                        }
+                        const sb = rt.scoreboard;
+                        if (pass === 0) {
+                            if (a0 && !sb.prevH) sb.home = Math.min(99, sb.home + 1);
+                            if (a4 && !sb.prevHm) sb.home = Math.max(0, sb.home - 1);
+                            if (a1 && !sb.prevG) sb.guest = Math.min(99, sb.guest + 1);
+                            if (a5 && !sb.prevGm) sb.guest = Math.max(0, sb.guest - 1);
+                            sb.prevH = a0; sb.prevHm = a4; sb.prevG = a1; sb.prevGm = a5;
+                            sb.running = a3;
+                            sb.horn = a2;
+                            if (sb.running && sb.clockSec > 0) sb.clockSec = Math.max(0, sb.clockSec - safeDt);
+                        }
+                        s.d13 = sb.horn || pulse;
+                        driveNet(tMap['D53'], 0, 2); // CSN active
+                        driveNet(tMap['D52'], pulse ? 5 : 0, 2); // SCK
+                        driveNet(tMap['D51'], s.phase < 0.35 ? 5 : 0, 2); // MOSI
+                        driveNet(tMap['D9'], 5, 2); // CE high
+                        driveNet(tMap['D6'], (sb.running || sb.horn || pulse) ? 5 : 0, 2);
+                        driveNet(tMap['D13'], sb.horn ? 5 : 0, 2); // Controller Buzzer sounds on HORN key!
+                    } else {
+                        // Main Scoreboard Unit receives RF state from Controller
+                        const sb = rt.scoreboard;
+                        const hornNow = sb ? !!sb.horn : false;
+                        const activeNow = sb ? (sb.running || sb.horn) : pulse;
+                        s.d13 = hornNow || pulse;
+                        driveNet(tMap['D10'], 0, 2); // CSN active
+                        driveNet(tMap['D13'], pulse ? 5 : 0, 2); // SCK / LED
+                        driveNet(tMap['D11'], s.phase < 0.35 ? 5 : 0, 2); // MOSI
+                        driveNet(tMap['D9'], 5, 2); // CE high
+                        driveNet(tMap['D8'], hornNow ? 5 : 0, 2); // Energizes Relay K1 -> Vibratone 350 Horn!
+                        driveNet(tMap['D6'], activeNow ? 5 : 0, 2); // WS2812B LED Strip data
+                    }
+                } else {
+                    s.d13 = false;
+                }
+            } else {
+                s.d13 = false;
+            }
+        }
+
+        // nRF24L01+ RF Transceiver Breakout
+        for (const comp of state.components) {
+            const def = CATALOG[comp.type];
+            const tMap = compTermKeys.get(comp.id);
+            if (!def || !def.isRF || !tMap) continue;
+            const vcc = getNetV(tMap['VCC']);
+            const gnd = getNetV(tMap['GND']);
+            const ce = getNetV(tMap['CE']) ?? 0;
+            const sck = getNetV(tMap['SCK']) ?? 0;
+            const powered = (vcc !== null && vcc >= 2.5) && (gnd === null || gnd < 1.5);
+            const active = powered && (ce > 1.5 || sck > 1.5);
+            if (isLast) rt.icState[comp.id] = { powered, active };
+            if (active) {
+                anyAnimated = true;
+                driveNet(tMap['MISO'], Math.sin(rt.simTime * 18) > 0 ? 3.3 : 0, 2);
+                driveNet(tMap['IRQ'], Math.sin(rt.simTime * 6) > 0.7 ? 0 : 3.3, 1);
+            }
+        }
+
+        // 16x2 Character LCD
+        for (const comp of state.components) {
+            const def = CATALOG[comp.type];
+            const tMap = compTermKeys.get(comp.id);
+            if (!def || !def.isLcd16x2 || !tMap) continue;
+            const vdd = getNetV(tMap['VDD']);
+            const vss = getNetV(tMap['VSS']);
+            const powered = (vdd !== null && vdd >= 3.5) && (vss === null || vss < 1.5);
+            if (isLast) rt.icState[comp.id] = { powered };
+        }
+
+        // WS2812B Addressable LED Strip
+        for (const comp of state.components) {
+            const def = CATALOG[comp.type];
+            const tMap = compTermKeys.get(comp.id);
+            if (!def || !def.isLedStrip || !tMap) continue;
+            const v5 = getNetV(tMap['5V']);
+            const gnd = getNetV(tMap['GND']);
+            const din = getNetV(tMap['DIN']) ?? 0;
+            const powered = (v5 !== null && v5 >= 3.5) && (gnd === null || gnd < 1.5);
+            const lit = powered && din > 1.5;
+            if (powered) {
+                driveNet(tMap['5V_O'], v5, 2);
+                driveNet(tMap['GND_O'], gnd ?? 0, 2);
+                driveNet(tMap['DOUT'], din, 2);
+            }
+            if (lit) anyAnimated = true;
+            if (isLast) rt.icState[comp.id] = { powered, lit };
+        }
+
         // NE555 Timer IC
         for (const comp of state.components) {
             const def = CATALOG[comp.type];
@@ -2855,6 +3275,44 @@ function drawComponent(ctx, comp, isSelected) {
             ctx.strokeStyle = '#a855f7';
             ctx.beginPath(); ctx.moveTo(-14, 6); ctx.lineTo(-14, -6); ctx.lineTo(-6, -6); ctx.lineTo(-6, 6); ctx.lineTo(2, 6); ctx.lineTo(2, -6); ctx.lineTo(10, -6); ctx.stroke();
             ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(20, 0); ctx.stroke();
+        } else if (def.isSwitchingPsu) {
+            // Industrial metal cage switching PSU
+            ctx.fillStyle = isDark ? '#334155' : '#cbd5e1';
+            ctx.strokeStyle = isDark ? '#94a3b8' : '#475569';
+            roundRectPath(ctx, -42, -24, 84, 48, 5); ctx.fill(); ctx.stroke();
+            // Ventilation slots
+            ctx.strokeStyle = isDark ? '#0f172a' : '#64748b'; ctx.lineWidth = 1.4;
+            for (let vx = -30; vx <= 30; vx += 10) {
+                ctx.beginPath(); ctx.moveTo(vx, -18); ctx.lineTo(vx, -10); ctx.stroke();
+            }
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(-20, 24); ctx.lineTo(-20, 40); ctx.stroke();
+            ctx.strokeStyle = isDark ? '#94a3b8' : '#0f172a'; ctx.beginPath(); ctx.moveTo(20, 24); ctx.lineTo(20, 40); ctx.stroke();
+            ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(`${comp.value ?? def.defaultValue}V 20A`, 0, 2);
+            ctx.font = 'bold 7px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#22c55e';
+            ctx.fillText('SWITCHING PSU', 0, 14);
+        } else if (def.isWallPsu) {
+            // Wall adapter body
+            ctx.fillStyle = isDark ? '#1e293b' : '#e2e8f0';
+            roundRectPath(ctx, -34, -22, 68, 44, 8); ctx.fill(); ctx.stroke();
+            // Prongs at top
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(-14, -32, 6, 10);
+            ctx.fillRect(8, -32, 6, 10);
+            // Output leads
+            ctx.strokeStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(-20, 22); ctx.lineTo(-20, 40); ctx.stroke();
+            ctx.strokeStyle = isDark ? '#94a3b8' : '#0f172a'; ctx.beginPath(); ctx.moveTo(20, 22); ctx.lineTo(20, 40); ctx.stroke();
+            ctx.fillStyle = isDark ? '#f8fafc' : '#0f172a';
+            ctx.font = 'bold 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(`${comp.value ?? def.defaultValue}V 1A`, 0, -4);
+            ctx.font = 'bold 7.5px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#10b981';
+            ctx.fillText('WALL PSU', 0, 10);
         } else {
             ctx.fillStyle = panelFill;
             roundRectPath(ctx, -26, -16, 52, 26, 6); ctx.fill(); ctx.stroke();
@@ -2902,7 +3360,29 @@ function drawComponent(ctx, comp, isSelected) {
             ctx.stroke();
         }
     } else if (def.isSwitch) {
-        if (def.switchType === 'spdt') {
+        if (def.isRocker) {
+            ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(0, -20); ctx.moveTo(0, 20); ctx.lineTo(0, 40); ctx.stroke();
+            ctx.fillStyle = '#0f172a'; ctx.strokeStyle = strokeMain;
+            roundRectPath(ctx, -18, -20, 36, 40, 5); ctx.fill(); ctx.stroke();
+            // Red rocker actuator
+            ctx.fillStyle = comp.closed ? '#dc2626' : '#7f1d1d';
+            roundRectPath(ctx, -13, comp.closed ? -15 : -2, 26, 17, 3); ctx.fill();
+            ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            if (comp.closed) { ctx.moveTo(0, -11); ctx.lineTo(0, -3); }
+            else { ctx.arc(0, 6.5, 3.2, 0, Math.PI * 2); }
+            ctx.stroke();
+        } else if (def.isTactile) {
+            ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(0, -16); ctx.moveTo(0, 16); ctx.lineTo(0, 40); ctx.stroke();
+            // Metallic square housing
+            ctx.fillStyle = isDark ? '#cbd5e1' : '#e2e8f0'; ctx.strokeStyle = '#475569';
+            roundRectPath(ctx, -16, -16, 32, 32, 4); ctx.fill(); ctx.stroke();
+            // Round top-actuated button cap
+            ctx.fillStyle = comp.closed ? '#2563eb' : '#0f172a';
+            ctx.beginPath(); ctx.arc(0, 0, comp.closed ? 7.5 : 8.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = comp.closed ? '#93c5fd' : '#64748b'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.arc(0, 0, comp.closed ? 7.5 : 8.5, 0, Math.PI * 2); ctx.stroke();
+        } else if (def.switchType === 'spdt') {
             ctx.beginPath();
             ctx.moveTo(0, -40); ctx.lineTo(0, -14);
             ctx.moveTo(-20, 40); ctx.lineTo(-20, 14);
@@ -3033,6 +3513,165 @@ function drawComponent(ctx, comp, isSelected) {
         ctx.beginPath(); ctx.moveTo(-22, -30); ctx.lineTo(-22, 30); ctx.lineTo(24, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
         ctx.fillText('+', -13, -10); ctx.fillText('−', -13, 18);
+    } else if (def.isArduino) {
+        const hw = def.width / 2 - 12, hh = def.height / 2 - 6;
+        // Classic Arduino teal PCB
+        ctx.fillStyle = isDark ? '#0b4f5a' : '#0e7490';
+        ctx.strokeStyle = isDark ? '#22d3ee' : '#083344';
+        ctx.lineWidth = 2;
+        roundRectPath(ctx, -hw, -hh, hw * 2, hh * 2, 8); ctx.fill(); ctx.stroke();
+        // Pin header bars
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-hw + 3, -hh + 10, 9, hh * 2 - 20);
+        ctx.fillRect(hw - 12, -hh + 10, 9, hh * 2 - 20);
+        // Leads to edge
+        ctx.strokeStyle = strokeMain;
+        for (const t of def.terminals) {
+            ctx.beginPath();
+            if (t.x < 0) { ctx.moveTo(t.x, t.y); ctx.lineTo(-hw, t.y); }
+            else { ctx.moveTo(t.x, t.y); ctx.lineTo(hw, t.y); }
+            ctx.stroke();
+        }
+        // USB connector graphic at top
+        ctx.fillStyle = '#cbd5e1';
+        ctx.strokeStyle = '#475569';
+        ctx.fillRect(-16, -hh - 2, 32, 18); ctx.strokeRect(-16, -hh - 2, 32, 18);
+        // Main MCU chip
+        ctx.fillStyle = '#1e293b';
+        if (def.boardKind === 'mega') {
+            ctx.fillRect(-26, -12, 52, 52);
+            ctx.strokeStyle = '#64748b'; ctx.strokeRect(-26, -12, 52, 52);
+        } else {
+            ctx.fillRect(-16, -4, 32, 62);
+            ctx.strokeStyle = '#64748b'; ctx.strokeRect(-16, -4, 32, 62);
+        }
+        // Board labels
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(def.boardKind === 'mega' ? 'ARDUINO MEGA' : 'ARDUINO UNO', 0, -hh + 34);
+        ctx.font = 'bold 8px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#a5f3fc';
+        ctx.fillText((comp.arduinoMode || 'blink').toUpperCase(), 0, -hh + 48);
+        // Status LEDs (PWR + L D13)
+        const as = state.simRuntime.icState[comp.id];
+        const pwrOn = state.isSimulating && as?.powered;
+        const lOn = state.isSimulating && as?.d13;
+        ctx.save();
+        if (pwrOn) { ctx.shadowColor = '#22c55e'; ctx.shadowBlur = 8; ctx.fillStyle = '#22c55e'; }
+        else ctx.fillStyle = '#14532d';
+        ctx.beginPath(); ctx.arc(-20, hh - 18, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 7px monospace'; ctx.textAlign = 'left';
+        ctx.fillText('ON', -13, hh - 18);
+        ctx.save();
+        if (lOn) { ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 10; ctx.fillStyle = '#fbbf24'; }
+        else ctx.fillStyle = '#451a03';
+        ctx.beginPath(); ctx.arc(14, hh - 18, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = '#cbd5e1'; ctx.fillText('L', 21, hh - 18);
+    } else if (def.isRF) {
+        const hw = def.width / 2 - 12, hh = def.height / 2 - 8;
+        // SparkFun red breakout PCB
+        ctx.fillStyle = '#991b1b';
+        ctx.strokeStyle = '#f87171';
+        roundRectPath(ctx, -hw, -hh, hw * 2, hh * 2, 6); ctx.fill(); ctx.stroke();
+        // Leads
+        ctx.strokeStyle = strokeMain;
+        for (const t of def.terminals) {
+            ctx.beginPath();
+            if (t.x < 0) { ctx.moveTo(t.x, t.y); ctx.lineTo(-hw, t.y); }
+            else { ctx.moveTo(t.x, t.y); ctx.lineTo(hw, t.y); }
+            ctx.stroke();
+        }
+        // PCB trace antenna at top
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-24, -hh + 22); ctx.lineTo(-24, -hh + 10);
+        ctx.lineTo(-14, -hh + 10); ctx.lineTo(-14, -hh + 22);
+        ctx.lineTo(-4, -hh + 22);  ctx.lineTo(-4, -hh + 10);
+        ctx.lineTo(6, -hh + 10);   ctx.lineTo(6, -hh + 22);
+        ctx.lineTo(16, -hh + 22);  ctx.lineTo(16, -hh + 10);
+        ctx.lineTo(24, -hh + 10);
+        ctx.stroke();
+        // Chip
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-16, -6, 32, 32);
+        ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 8.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('nRF24', 0, 34);
+        ctx.font = 'bold 7.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#fecaca';
+        ctx.fillText('L01+', 0, 45);
+        // Active RF waves
+        const rs = state.simRuntime.icState[comp.id];
+        if (state.isSimulating && rs?.active) {
+            ctx.save();
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
+            const pulse = (state.simRuntime.simTime * 3) % 1;
+            for (let k = 0; k < 2; k++) {
+                const rad = 10 + ((pulse + k * 0.5) % 1) * 18;
+                ctx.globalAlpha = 1 - ((pulse + k * 0.5) % 1);
+                ctx.beginPath(); ctx.arc(0, -hh + 4, rad, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+            }
+            ctx.restore();
+        }
+    } else if (def.isCustomPCB) {
+        const hw = def.width / 2 - 12, hh = def.height / 2 - 8;
+        ctx.fillStyle = isDark ? '#14532d' : '#15803d';
+        ctx.strokeStyle = '#4ade80';
+        roundRectPath(ctx, -hw, -hh, hw * 2, hh * 2, 6); ctx.fill(); ctx.stroke();
+        // Mounting holes
+        ctx.fillStyle = isDark ? '#0b0f19' : '#f8fafc'; ctx.strokeStyle = '#eab308'; ctx.lineWidth = 1.5;
+        [[-hw + 8, -hh + 8], [hw - 8, -hh + 8], [-hw + 8, hh - 8], [hw - 8, hh - 8]].forEach(([mx, my]) => {
+            ctx.beginPath(); ctx.arc(mx, my, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+        // Subtle copper traces
+        ctx.strokeStyle = 'rgba(74, 222, 128, 0.35)'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-hw + 4, -20); ctx.lineTo(-10, -20); ctx.lineTo(10, 0); ctx.lineTo(hw - 4, 0);
+        ctx.moveTo(-hw + 4, 20); ctx.lineTo(-12, 20); ctx.lineTo(12, 40); ctx.lineTo(hw - 4, 40);
+        ctx.stroke();
+        // Leads
+        ctx.strokeStyle = strokeMain; ctx.lineWidth = 2;
+        for (const t of def.terminals) {
+            ctx.beginPath();
+            if (t.x < 0) { ctx.moveTo(t.x, t.y); ctx.lineTo(-hw, t.y); }
+            else { ctx.moveTo(t.x, t.y); ctx.lineTo(hw, t.y); }
+            ctx.stroke();
+        }
+        ctx.fillStyle = '#dcfce7'; ctx.font = 'bold 9px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('CUSTOM', 0, -6); ctx.fillText('PCB', 0, 8);
+    } else if (def.isLedStrip) {
+        const hw = def.width / 2 - 12, hh = def.height / 2 - 14;
+        ctx.fillStyle = '#090d16'; ctx.strokeStyle = '#64748b';
+        roundRectPath(ctx, -hw, -hh, hw * 2, hh * 2, 6); ctx.fill(); ctx.stroke();
+        // Side leads
+        ctx.strokeStyle = strokeMain;
+        for (const t of def.terminals) {
+            ctx.beginPath();
+            if (t.x < 0) { ctx.moveTo(t.x, t.y); ctx.lineTo(-hw, t.y); }
+            else { ctx.moveTo(t.x, t.y); ctx.lineTo(hw, t.y); }
+            ctx.stroke();
+        }
+        const ss = state.simRuntime.icState[comp.id];
+        const lit = state.isSimulating && ss?.lit;
+        for (let i = 0; i < 8; i++) {
+            const lx = -70 + i * 20;
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(lx - 6, -12, 12, 12);
+            const hornFlash = state.simRuntime.scoreboard?.horn;
+            const hue = (state.simRuntime.simTime * 120 + i * 42) % 360;
+            const c = lit ? (hornFlash ? (Math.floor(state.simRuntime.simTime * 10) % 2 ? '#ef4444' : '#facc15') : `hsl(${hue}, 95%, 58%)`) : '#334155';
+            ctx.save();
+            if (lit) { ctx.shadowColor = c; ctx.shadowBlur = 10; }
+            ctx.fillStyle = c;
+            ctx.beginPath(); ctx.arc(lx, -6, 4.2, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        }
+        ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 7.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('WS2812B · 5m · 60 LED/m', 0, 13);
     } else if (def.is555 || def.isIC) {
         const hw = def.width / 2 - 12, hh = def.height / 2 - 6;
         ctx.fillStyle = isDark ? '#1e293b' : '#e2e8f0';
@@ -3049,7 +3688,17 @@ function drawComponent(ctx, comp, isSelected) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(def.is555 ? 'NE555' : def.icKind.toUpperCase(), 0, -6);
-        if (def.is555) {
+        if (def.isArduino) return svg('text-cyan-500', `<rect x="7" y="4" width="30" height="28" rx="3" fill="currentColor" fill-opacity="0.18"/><rect x="16" y="2" width="12" height="5" fill="#94a3b8" stroke="none"/><text x="22" y="21" font-size="6.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold" font-family="monospace">${def.boardKind === 'mega' ? 'MEGA' : 'UNO'}</text>`);
+    if (def.isRF) return svg('text-red-500', `<rect x="10" y="5" width="24" height="26" rx="3" fill="currentColor" fill-opacity="0.2"/><path d="M14 11h16M14 11v4M22 11v4M30 11v4" stroke="#fbbf24" stroke-width="1.4"/><text x="22" y="24" font-size="5.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold" font-family="monospace">nRF24</text>`);
+    if (def.isCustomPCB) return svg('text-emerald-500', `<rect x="9" y="6" width="26" height="24" rx="3" fill="currentColor" fill-opacity="0.18"/><path d="M13 13h8l4 10h6" stroke-width="1.4"/><text x="22" y="21" font-size="5.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold" font-family="monospace">PCB</text>`);
+    if (def.isLedStrip) return svg('text-fuchsia-500', `<rect x="3" y="11" width="38" height="14" rx="3" fill="#0f172a"/><circle cx="10" cy="18" r="2.5" fill="#ef4444" stroke="none"/><circle cx="18" cy="18" r="2.5" fill="#22c55e" stroke="none"/><circle cx="26" cy="18" r="2.5" fill="#38bdf8" stroke="none"/><circle cx="34" cy="18" r="2.5" fill="#eab308" stroke="none"/>`);
+    if (def.isSwitchingPsu) return svg('text-slate-400', `<rect x="6" y="10" width="32" height="16" rx="2" fill="currentColor" fill-opacity="0.22"/><path d="M12 13v3M18 13v3M24 13v3M30 13v3"/><text x="22" y="23" font-size="5" text-anchor="middle" fill="#22c55e" stroke="none" font-weight="bold" font-family="monospace">5V20A</text>`);
+    if (def.isRocker) return svg('text-red-500', `<rect x="13" y="8" width="18" height="20" rx="3" fill="#0f172a"/><rect x="16" y="11" width="12" height="9" rx="1.5" fill="#dc2626" stroke="none"/><path d="M22 2v6M22 28v6"/>`);
+    if (def.isTactile) return svg('text-blue-500', `<rect x="13" y="9" width="18" height="18" rx="2" fill="currentColor" fill-opacity="0.2"/><circle cx="22" cy="18" r="5" fill="#0f172a" stroke="none"/><path d="M22 2v7M22 27v7"/>`);
+    if (def.isLcd16x2) return svg('text-lime-500', `<rect x="4" y="9" width="36" height="18" rx="2" fill="#064e3b" stroke="#34d399"/><rect x="8" y="13" width="28" height="10" rx="1" fill="#84cc16" stroke="none"/>`);
+    if (def.isHorn) return svg('text-red-500', `<rect x="10" y="7" width="24" height="22" rx="3" fill="#991b1b"/><path d="M14 14h16M14 18h16M14 22h16" stroke="#0f172a" stroke-width="1.6"/>`);
+    if (def.isWallPsu) return svg('text-amber-500', `<rect x="11" y="9" width="22" height="16" rx="3" fill="currentColor" fill-opacity="0.16"/><path d="M17 4v5M27 4v5M17 25v7M27 25v7"/><text x="22" y="19" font-size="5.5" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold" font-family="monospace">9V1A</text>`);
+    if (def.is555) {
             const outOn = state.isSimulating && state.simRuntime.icState[comp.id]?.out;
             ctx.font = 'bold 9px "JetBrains Mono", monospace';
             ctx.fillStyle = outOn ? '#22c55e' : '#94a3b8';
@@ -3114,13 +3763,82 @@ function drawComponent(ctx, comp, isSelected) {
             else { ctx.moveTo(t.x, t.y); ctx.lineTo(t.x, Math.sign(t.y) * hh); }
             ctx.stroke();
         }
+    } else if (def.isLcd16x2) {
+        const hw = def.width / 2 - 12, hh = def.height / 2 - 8;
+        const powered = state.isSimulating && state.simRuntime.icState[comp.id]?.powered;
+        // Dark green module PCB
+        ctx.fillStyle = '#064e3b'; ctx.strokeStyle = '#34d399';
+        roundRectPath(ctx, -hw, -hh, hw * 2, hh * 2, 6); ctx.fill(); ctx.stroke();
+        // Side leads
+        ctx.strokeStyle = strokeMain;
+        for (const t of def.terminals) {
+            ctx.beginPath();
+            if (t.x < 0) { ctx.moveTo(t.x, t.y); ctx.lineTo(-hw, t.y); }
+            else { ctx.moveTo(t.x, t.y); ctx.lineTo(hw, t.y); }
+            ctx.stroke();
+        }
+        // Backlit LCD glass
+        ctx.fillStyle = powered ? '#84cc16' : '#1e293b';
+        ctx.strokeStyle = '#0f172a';
+        roundRectPath(ctx, -hw + 10, -hh + 10, (hw - 10) * 2, (hh - 10) * 2, 4); ctx.fill(); ctx.stroke();
+        if (powered) {
+            const sb = state.simRuntime.scoreboard;
+            let line1, line2;
+            if (sb) {
+                const hh = String(sb.home).padStart(2, '0');
+                const gg = String(sb.guest).padStart(2, '0');
+                const mm = String(Math.floor(sb.clockSec / 60)).padStart(2, '0');
+                const ss = String(Math.floor(sb.clockSec % 60)).padStart(2, '0');
+                line1 = `HOME ${hh}  AWAY ${gg}`;
+                line2 = `Q2 ${mm}:${ss} ${sb.horn ? 'HORN!' : (sb.running ? 'RUN' : 'STOP')}`;
+            } else {
+                const custom = (comp.comment || '').trim();
+                line1 = custom ? custom.slice(0, 16) : 'SCOREBOARD READY';
+                line2 = custom.length > 16 ? custom.slice(16, 32) : 'HOME 00  AWAY 00';
+            }
+            ctx.fillStyle = '#142e03';
+            ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(line1, 0, -9);
+            ctx.fillText(line2, 0, 9);
+        } else {
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('16×2 CHAR LCD', 0, 0);
+        }
     } else if (def.isBuzzer || def.isSpeaker) {
-        const active = state.isSimulating && state.simRuntime.buzzerActive;
-        ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(0, -14); ctx.moveTo(0, 40); ctx.lineTo(0, 14); ctx.stroke();
-        ctx.fillStyle = active ? '#f59e0b' : panelFill;
-        ctx.fillRect(-14, -14, 28, 28); ctx.strokeRect(-14, -14, 28, 28);
-        ctx.font = 'bold 8px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = active ? '#000' : strokeMain;
-        ctx.fillText(def.isBuzzer ? 'BZZ' : 'SPK', 0, 3);
+        const vp = getTermVoltage(comp, '+') ?? 0, vn = getTermVoltage(comp, '-') ?? 0;
+        const active = state.isSimulating && Math.abs(vp - vn) > 1.8;
+        if (def.isHorn) {
+            ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(0, -22); ctx.moveTo(0, 22); ctx.lineTo(0, 40); ctx.stroke();
+            // Red industrial grille housing
+            ctx.fillStyle = active ? '#ef4444' : '#991b1b';
+            ctx.strokeStyle = isDark ? '#fca5a5' : '#450a0a';
+            roundRectPath(ctx, -24, -22, 48, 44, 6); ctx.fill(); ctx.stroke();
+            // Horn grille louvers
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(-16, -9); ctx.lineTo(16, -9); ctx.moveTo(-16, 0); ctx.lineTo(16, 0); ctx.moveTo(-16, 9); ctx.lineTo(16, 9); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 7px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+            ctx.fillText('350 HORN', 0, 17);
+            if (active) {
+                ctx.save(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+                const p = (state.simRuntime.simTime * 4) % 1;
+                for (let k = 0; k < 2; k++) {
+                    const rad = 26 + ((p + k * 0.5) % 1) * 14;
+                    ctx.globalAlpha = 1 - ((p + k * 0.5) % 1);
+                    ctx.beginPath(); ctx.arc(0, 0, rad, -Math.PI / 3, Math.PI / 3); ctx.stroke();
+                    ctx.beginPath(); ctx.arc(0, 0, rad, Math.PI * 2 / 3, Math.PI * 4 / 3); ctx.stroke();
+                }
+                ctx.restore();
+            }
+        } else {
+            ctx.beginPath(); ctx.moveTo(0, -40); ctx.lineTo(0, -14); ctx.moveTo(0, 40); ctx.lineTo(0, 14); ctx.stroke();
+            ctx.fillStyle = active ? '#f59e0b' : panelFill;
+            ctx.fillRect(-14, -14, 28, 28); ctx.strokeRect(-14, -14, 28, 28);
+            ctx.font = 'bold 8px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = active ? '#000' : strokeMain;
+            ctx.fillText(def.isBuzzer ? 'BZZ' : 'SPK', 0, 3);
+        }
     } else if (def.isLamp) {
         const v1 = getTermVoltage(comp, '1') ?? 0, v2 = getTermVoltage(comp, '2') ?? 0;
         const lit = state.isSimulating && Math.abs(v1 - v2) > 1.5;
@@ -3195,18 +3913,48 @@ function drawComponent(ctx, comp, isSelected) {
 
     ctx.restore();
 
-    // Designator & value label
+    // Designator & value label (re-aligned to avoid overlapping pins/wires/neighbors)
     if (!def.isLabel && comp.tag) {
-        ctx.font = 'bold 10px "JetBrains Mono", monospace';
-        ctx.fillStyle = isDark ? '#93c5fd' : '#1e40af';
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'middle';
-        const ox = def.width / 2 + 5;
-        ctx.fillText(comp.tag, ox, -6);
-        if (def.hasValue) {
-            ctx.font = '9px "JetBrains Mono", monospace';
-            ctx.fillStyle = strokeMuted;
-            ctx.fillText(formatValueShort(comp.value, def.unit), ox, 5);
+        const pillBg = isDark ? 'rgba(11, 15, 25, 0.88)' : 'rgba(248, 250, 252, 0.92)';
+        const drawPillText = (txt, tx, ty, font, color, align = 'center') => {
+            ctx.save();
+            ctx.font = font;
+            ctx.textAlign = align;
+            ctx.textBaseline = 'middle';
+            const tw = ctx.measureText(txt).width;
+            const px = align === 'center' ? tx - tw / 2 - 3 : (align === 'right' ? tx - tw - 3 : tx - 3);
+            ctx.fillStyle = pillBg;
+            roundRectPath(ctx, px, ty - 6, tw + 6, 12, 3);
+            ctx.fill();
+            ctx.fillStyle = color;
+            ctx.fillText(txt, tx, ty);
+            ctx.restore();
+        };
+
+        const tagColor = isDark ? '#93c5fd' : '#1e40af';
+        const isTopCentered = def.isArduino || def.isRF || def.isCustomPCB || def.isLedStrip || def.isLcd16x2 || def.is555 || def.isIC || def.isRelay || def.is7Seg || def.isScope || def.isHorn || def.isWallPsu || def.isSwitchingPsu;
+        const rot = ((comp.rotation || 0) % 180 + 180) % 180;
+        const halfW = (rot === 0 ? def.width : def.height) / 2;
+        const halfH = (rot === 0 ? def.height : def.width) / 2;
+
+        if (def.isRocker || def.isTactile) {
+            // Keep switch tags centered tightly inside the switch column so adjacent switches never collide
+            drawPillText(comp.tag, 0, -29, 'bold 9.5px "JetBrains Mono", monospace', tagColor, 'center');
+            if (comp.comment) {
+                drawPillText(comp.comment, 0, 29, 'bold 8px "JetBrains Mono", monospace', isDark ? '#fbbf24' : '#b45309', 'center');
+            }
+        } else if (isTopCentered) {
+            const labelY = -halfH - 11;
+            const sub = def.hasValue ? ` (${formatValueShort(comp.value, def.unit)})` : '';
+            drawPillText(`${comp.tag}${sub}`, 0, labelY, 'bold 10px "JetBrains Mono", monospace', tagColor, 'center');
+        } else {
+            const ox = halfW + 7;
+            drawPillText(comp.tag, ox, def.hasValue || (def.isSwitch && comp.comment) ? -6 : 0, 'bold 10px "JetBrains Mono", monospace', tagColor, 'left');
+            if (def.hasValue) {
+                drawPillText(formatValueShort(comp.value, def.unit), ox, 6, '9px "JetBrains Mono", monospace', strokeMuted, 'left');
+            } else if (def.isSwitch && comp.comment) {
+                drawPillText(comp.comment, ox, 7, 'bold 8.5px "JetBrains Mono", monospace', isDark ? '#fbbf24' : '#b45309', 'left');
+            }
         }
     }
 
@@ -3480,7 +4228,7 @@ function populateInspector() {
     const wire = state.wires.find(w => w.id === selId);
     empty.classList.add('hidden'); fields.classList.remove('hidden'); footer.classList.remove('hidden');
 
-    ['prop-value-group','prop-slider-group','prop-555-group','prop-freq-group','prop-color-group','prop-wire-group','prop-state-group','prop-rotation-group']
+    ['prop-value-group','prop-slider-group','prop-555-group','prop-arduino-group','prop-freq-group','prop-color-group','prop-wire-group','prop-state-group','prop-rotation-group']
         .forEach(id => document.getElementById(id)?.classList.add('hidden'));
 
     if (wire) {
@@ -3511,6 +4259,11 @@ function populateInspector() {
             document.getElementById('prop-slider-title').textContent = def.passiveKind === 'ldr' ? 'Light Level' : 'Wiper Position';
             document.getElementById('prop-slider').value = comp.slider ?? 50;
             document.getElementById('prop-slider-readout').textContent = `${comp.slider ?? 50}%`;
+        }
+        if (def.isArduino) {
+            document.getElementById('prop-arduino-group').classList.remove('hidden');
+            document.getElementById('prop-arduino-mode').value = comp.arduinoMode || 'blink';
+            document.getElementById('prop-arduino-freq').value = comp.freq ?? 1.0;
         }
         if (def.is555) {
             document.getElementById('prop-555-group').classList.remove('hidden');
@@ -3551,6 +4304,10 @@ function applyInspectorChanges() {
             c.rotation = state.inspectorDraft.rotation;
             if (def.hasValue) c.value = parseFloat(document.getElementById('prop-value').value) || 0;
             if (def.hasSlider) c.slider = parseInt(document.getElementById('prop-slider').value, 10) || 0;
+            if (def.isArduino) {
+                c.arduinoMode = document.getElementById('prop-arduino-mode').value;
+                c.freq = Math.max(0.1, parseFloat(document.getElementById('prop-arduino-freq').value) || 1.0);
+            }
             if (def.is555) {
                 c.mode555 = document.getElementById('prop-555-mode').value;
                 c.freq = Math.max(0.1, parseFloat(document.getElementById('prop-555-freq').value) || 1.5);
