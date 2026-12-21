@@ -4875,6 +4875,8 @@ function setupCanvasInteractions() {
     });
 
     let lastWireTap = null;
+    let prePinchSnapshot = null;
+    let wasPinching = false;
     canvas.addEventListener('contextmenu', (e) => {
         e.preventDefault();
         if (state.drawingWire) { cancelActiveWire(); return; }
@@ -4916,14 +4918,50 @@ function setupCanvasInteractions() {
         try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
         state.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-        if (state.activePointers.size === 2) {
-            state.draggingComp = null; state.draggingWire = null; state.drawingWire = null; state.panning = null;
-            const pts = Array.from(state.activePointers.values());
-            const rect = canvas.getBoundingClientRect();
-            const midX = (pts[0].x + pts[1].x) / 2 - rect.left, midY = (pts[0].y + pts[1].y) / 2 - rect.top;
-            state.pinchState = { initialDist: Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)), initialZoom: state.view.zoom, worldMidX: (midX - state.view.x) / state.view.zoom, worldMidY: (midY - state.view.y) / state.view.zoom };
+        if (state.activePointers.size === 1 && !wasPinching) {
+            prePinchSnapshot = {
+                tool: state.tool,
+                selectedIds: new Set(state.selectedIds),
+                drawingWire: state.drawingWire ? JSON.parse(JSON.stringify(state.drawingWire)) : null,
+                hadToast: !document.getElementById('toast-banner')?.classList.contains('hidden')
+            };
+        }
+
+        if (state.activePointers.size >= 2) {
+            wasPinching = true;
+            lastWireTap = null;
+            state.draggingComp = null;
+            state.draggingWire = null;
+            state.marqueeSelection = null;
+            state.panning = null;
+            state.hoveredTerminal = null;
+            state.hoveredWirePoint = null;
+            state.hoveredWire = null;
+            if (prePinchSnapshot) {
+                const snap = prePinchSnapshot;
+                prePinchSnapshot = null;
+                state.selectedIds = new Set(snap.selectedIds);
+                if (state.tool !== snap.tool) setTool(snap.tool);
+                state.drawingWire = snap.drawingWire;
+                if (!snap.hadToast) {
+                    clearTimeout(toastTimer);
+                    document.getElementById('toast-banner')?.classList.add('hidden');
+                }
+                updateFloatingActions();
+                refreshInspectorIfOpen();
+                render();
+            } else {
+                state.drawingWire = null;
+            }
+            if (state.activePointers.size === 2) {
+                const pts = Array.from(state.activePointers.values());
+                const rect = canvas.getBoundingClientRect();
+                const midX = (pts[0].x + pts[1].x) / 2 - rect.left, midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+                state.pinchState = { initialDist: Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)), initialZoom: state.view.zoom, worldMidX: (midX - state.view.x) / state.view.zoom, worldMidY: (midY - state.view.y) / state.view.zoom };
+            }
             return;
         }
+        if (wasPinching) return;
 
         const world = screenToWorld(e.clientX, e.clientY);
         state.mouseWorld = world;
@@ -4973,24 +5011,51 @@ function setupCanvasInteractions() {
         const preComp = (!state.drawingWire && !hitTerm) ? findComponentAt(world.x, world.y) : null;
         const pressedBody = !!(preComp && (!hitWireTap || isPointInsideComponentBody(preComp, world.x, world.y)));
 
-        if (hitWireTap && !pressedBody && lastWireTap && lastWireTap.wireId === hitWireTap.wireId && (nowTs - lastWireTap.time) < 380 && state.drawingWire?.points.length === 1) {
-            lastWireTap = null; state.drawingWire = null; setTool('select');
-            state.selectedIds.clear(); state.selectedIds.add(hitWireTap.wireId);
-            updateFloatingActions(); refreshInspectorIfOpen(); render(); return;
+        if (hitWireTap && !pressedBody && lastWireTap && state.drawingWire?.points.length === 1 && (nowTs - lastWireTap.time) < 420) {
+            if (lastWireTap.wireId === hitWireTap.wireId) {
+                lastWireTap = null; state.drawingWire = null; setTool('select');
+                state.selectedIds.clear(); state.selectedIds.add(hitWireTap.wireId);
+                updateFloatingActions(); refreshInspectorIfOpen(); render(); return;
+            }
+            if (state.drawingWire.startedFromWire && state.drawingWire.startedInSelectMode) {
+                lastWireTap = null; state.drawingWire = null; setTool('select');
+                state.selectedIds.clear();
+                updateFloatingActions(); refreshInspectorIfOpen();
+                showToast('Cancelled accidental wire bridge');
+                render(); return;
+            }
         }
 
-        const alreadySelWire = (!state.drawingWire && !hitTerm && !pressedBody && hitWireTap && state.tool === 'select' && state.selectedIds.has(hitWireTap.wireId));
+        const alreadySelWire = (!state.drawingWire && !hitTerm && !pressedBody && hitWireTap && state.tool === 'select' && (state.selectedIds.has(hitWireTap.wireId) || e.shiftKey));
         if (state.drawingWire || (!pressedBody && !alreadySelWire && (hitTerm || hitWireTap))) {
             const pt = hitTerm ? { x: hitTerm.x, y: hitTerm.y } : hitWireTap ? { x: hitWireTap.x, y: hitWireTap.y } : { x: snapVal(world.x), y: snapVal(world.y) };
             state.lastWireActionTime = nowTs;
             if (!state.drawingWire) {
+                const prevTool = state.tool;
                 if (state.tool !== 'wire') setTool('wire');
-                if (hitWireTap && !hitTerm) { lastWireTap = { wireId: hitWireTap.wireId, time: nowTs }; showToast('Double-click wire to select'); }
-                state.drawingWire = { points: [pt], startedAt: nowTs };
+                const startedFromWire = !!(hitWireTap && !hitTerm);
+                if (startedFromWire) {
+                    lastWireTap = { wireId: hitWireTap.wireId, time: nowTs };
+                    showToast('Double-click wire to select');
+                } else {
+                    lastWireTap = null;
+                }
+                state.drawingWire = {
+                    points: [pt],
+                    startedAt: nowTs,
+                    startedFromWire,
+                    startedWireId: startedFromWire ? hitWireTap.wireId : null,
+                    startedInSelectMode: prevTool === 'select'
+                };
                 updateFloatingActions();
             } else {
                 const pts = state.drawingWire.points, last = pts[pts.length - 1];
                 if (pts.length === 1 && last.x === pt.x && last.y === pt.y && (nowTs - state.drawingWire.startedAt < 400)) return;
+                if (pts.length === 1 && state.drawingWire.startedFromWire && hitWireTap && !hitTerm && hitWireTap.wireId === state.drawingWire.startedWireId && last.x === pt.x && last.y === pt.y) {
+                    lastWireTap = null; state.drawingWire = null; setTool('select');
+                    state.selectedIds.clear(); state.selectedIds.add(hitWireTap.wireId);
+                    updateFloatingActions(); refreshInspectorIfOpen(); render(); return;
+                }
                 if (last.x !== pt.x || last.y !== pt.y) {
                     if (last.x !== pt.x && last.y !== pt.y) pts.push({ x: pt.x, y: last.y });
                     pts.push(pt);
@@ -5002,6 +5067,7 @@ function setupCanvasInteractions() {
                         state.wires.push(nw); state.selectedIds.clear(); state.selectedIds.add(nw.id);
                         pushHistory(); refreshInspectorIfOpen();
                     }
+                    lastWireTap = null;
                     state.drawingWire = null; state.hoveredTerminal = null; state.hoveredWirePoint = null;
                 }
                 updateFloatingActions();
@@ -5112,6 +5178,7 @@ function setupCanvasInteractions() {
             document.getElementById('zoom-level-label').textContent = `${Math.round(nz * 100)}%`;
             render(); return;
         }
+        if (wasPinching) return;
         const world = screenToWorld(e.clientX, e.clientY); state.mouseWorld = world;
         document.getElementById('status-coords').textContent = `X: ${Math.round(world.x)}, Y: ${Math.round(world.y)}`;
         state.hoveredTerminal = findTerminalAt(world.x, world.y, getHitTolerance(13, 18, e.pointerType === 'touch'));
@@ -5266,6 +5333,13 @@ function setupCanvasInteractions() {
         try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
         state.activePointers.delete(e.pointerId);
         if (state.activePointers.size < 2) state.pinchState = null;
+        if (state.activePointers.size === 0) {
+            wasPinching = false;
+            prePinchSnapshot = null;
+        } else if (wasPinching) {
+            state.panning = null;
+            return;
+        }
         if (state.marqueeSelection) {
             const ms = state.marqueeSelection, x0 = Math.min(ms.startX, ms.currX), x1 = Math.max(ms.startX, ms.currX), y0 = Math.min(ms.startY, ms.currY), y1 = Math.max(ms.startY, ms.currY);
             for (const c of state.components) if (c.x >= x0 && c.x <= x1 && c.y >= y0 && c.y <= y1) state.selectedIds.add(c.id);
