@@ -2625,10 +2625,8 @@ let _arduinoCodeCache = { code: '', filename: 'arduino-sketch.ino' };
 
 function getConnectedPinNotes(ardComp) {
     const notes = [];
-    if (!ardComp) return notes;
-    const def = CATALOG[ardComp.type];
-    if (!def || !def.terminals) return notes;
-    const hitDist = 14;
+    if (!ardComp || typeof getComponentTerminalsWorld !== 'function') return notes;
+    const hitDist = 3;
     const ptNearSeg = (px, py, x1, y1, x2, y2) => {
         const dx = x2 - x1, dy = y2 - y1;
         const lenSq = dx * dx + dy * dy;
@@ -2641,10 +2639,10 @@ function getConnectedPinNotes(ardComp) {
         }
         return false;
     };
-    for (const term of def.terminals) {
-        if (!/^(D\d+|A\d+)$/.test(term.id)) continue;
-        const wp = getTermWorldPos(ardComp, term);
-        const startWires = state.wires.filter(w => isWireTouchingPt(w, wp.x, wp.y));
+    const ardTerms = getComponentTerminalsWorld(ardComp);
+    for (const term of ardTerms) {
+        if (!/^(D\d+|A\d+)$/.test(term.termId)) continue;
+        const startWires = state.wires.filter(w => isWireTouchingPt(w, term.x, term.y));
         if (!startWires.length) continue;
         // BFS over touching wires to find other component terminals on the same net
         const visited = new Set(startWires.map(w => w.id));
@@ -2654,24 +2652,25 @@ function getConnectedPinNotes(ardComp) {
             const cw = queue.shift();
             for (const ow of state.wires) {
                 if (visited.has(ow.id)) continue;
-                const hits = ow.points.some(p => isWireTouchingPt(cw, p.x, p.y)) ||
-                             cw.points.some(p => isWireTouchingPt(ow, p.x, p.y));
+                const owEnds = [ow.points[0], ow.points[ow.points.length - 1]];
+                const cwEnds = [cw.points[0], cw.points[cw.points.length - 1]];
+                const hits = owEnds.some(p => isWireTouchingPt(cw, p.x, p.y)) ||
+                             cwEnds.some(p => isWireTouchingPt(ow, p.x, p.y));
                 if (hits) { visited.add(ow.id); queue.push(ow); }
             }
             for (const oc of state.components) {
                 if (oc.id === ardComp.id) continue;
                 const odef = CATALOG[oc.type];
-                if (!odef || odef.isLabel || !odef.terminals) continue;
-                for (const ot of odef.terminals) {
-                    const op = getTermWorldPos(oc, ot);
-                    if (isWireTouchingPt(cw, op.x, op.y)) {
-                        attached.add(`${oc.tag || odef.defaultTag}.${ot.id}${oc.comment ? ' (' + oc.comment + ')' : ''}`);
+                if (!odef || odef.isLabel) continue;
+                for (const ot of getComponentTerminalsWorld(oc)) {
+                    if (isWireTouchingPt(cw, ot.x, ot.y)) {
+                        attached.add(`${oc.tag || odef.defaultTag}.${ot.termId}${oc.comment ? ' (' + oc.comment + ')' : ''}`);
                     }
                 }
             }
         }
         if (attached.size) {
-            notes.push({ pin: term.id, targets: Array.from(attached).slice(0, 3).join(', ') });
+            notes.push({ pin: term.termId, targets: Array.from(attached).slice(0, 3).join(', ') });
         }
     }
     return notes;
@@ -2979,21 +2978,29 @@ function closeArduinoCodeModal() {
 }
 
 function openArduinoCodeModal(ardComp, overrideMode, overrideFreq, overrideBuzzerSec) {
-    const res = generateArduinoSketch(ardComp, overrideMode, overrideFreq, overrideBuzzerSec);
-    if (!res) {
-        showToast('Add an Arduino board to the schematic first', true);
-        return;
+    try {
+        const res = generateArduinoSketch(ardComp, overrideMode, overrideFreq, overrideBuzzerSec);
+        if (!res) {
+            showToast('Add an Arduino board to the schematic first', true);
+            return;
+        }
+        _arduinoCodeCache = res;
+        const modal = document.getElementById('arduino-code-modal');
+        const pre = document.getElementById('arduino-code-preview');
+        const meta = document.getElementById('arduino-code-meta');
+        if (!modal || !pre) {
+            showToast('Arduino code preview modal missing', true);
+            return;
+        }
+        pre.textContent = res.code;
+        if (meta) {
+            meta.textContent = `${res.boardName} (${res.tag}) • Mode: ${res.mode} • ${res.pinCount} connected pin${res.pinCount === 1 ? '' : 's'} • ${res.filename}`;
+        }
+        modal.classList.remove('hidden');
+    } catch (err) {
+        console.error('openArduinoCodeModal error:', err);
+        showToast('Failed to generate Arduino code', true);
     }
-    _arduinoCodeCache = res;
-    const modal = document.getElementById('arduino-code-modal');
-    const pre = document.getElementById('arduino-code-preview');
-    const meta = document.getElementById('arduino-code-meta');
-    if (!modal || !pre) return;
-    pre.textContent = res.code;
-    if (meta) {
-        meta.textContent = `${res.boardName} (${res.tag}) • Mode: ${res.mode} • ${res.pinCount} connected pin${res.pinCount === 1 ? '' : 's'} • ${res.filename}`;
-    }
-    modal.classList.remove('hidden');
 }
 
 function loadSchematicObject(parsed, sourceName = '') {
