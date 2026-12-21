@@ -159,7 +159,8 @@
         }
         #text-annotation-modal,
         #ownership-verify-modal,
-        #bom-preview-modal {
+        #bom-preview-modal,
+        #arduino-code-modal {
             top: 0; right: 0; bottom: 0; left: 0;
             padding-top: max(3.5rem, calc(var(--safe-top) + 1.5rem));
             padding-bottom: max(1rem, var(--safe-bottom));
@@ -169,7 +170,8 @@
         @media (min-width: 640px) {
             #text-annotation-modal,
             #ownership-verify-modal,
-            #bom-preview-modal {
+            #bom-preview-modal,
+            #arduino-code-modal {
                 padding-top: max(1rem, var(--safe-top));
             }
         }
@@ -392,6 +394,10 @@
                         <svg class="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
                         <span>Export BOM</span>
                     </button>
+                    <button id="btn-export-ino" type="button" class="touch-target w-full flex items-center gap-2 text-left px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700">
+                        <svg class="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                        <span>Export Arduino Code (.ino)</span>
+                    </button>
                     <div class="border-t border-slate-200 dark:border-slate-800 my-1"></div>
                     <button id="btn-clear-canvas" type="button" class="touch-target w-full flex items-center gap-2 text-left px-3 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
@@ -584,6 +590,10 @@
                         <label class="block font-semibold mb-1">Traffic Buzzer Warning (s)</label>
                         <input id="prop-arduino-buzzer-sec" type="number" step="0.5" min="1" max="15" value="5.0" class="touch-target w-full px-2.5 py-2 font-mono font-bold bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-500 rounded-xl">
                     </div>
+                    <button id="btn-inspector-ino" type="button" class="touch-target w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-cyan-600 text-white hover:bg-cyan-700 transition">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                        <span>View / Export Arduino Code (.ino)</span>
+                    </button>
                 </div>
 
                 <!-- 555 TIMER SETTINGS -->
@@ -767,6 +777,35 @@
     </footer>
 
     <!-- TEXT ANNOTATION EDITOR MODAL -->
+    <!-- ARDUINO CODE PREVIEW MODAL -->
+    <div id="arduino-code-modal" class="hidden fixed z-[55] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+        <div class="w-full max-w-4xl max-h-full flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-200 dark:border-slate-800 shrink-0">
+                <div class="min-w-0">
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">Arduino IDE Sketch (.ino)</h3>
+                    <p id="arduino-code-meta" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Ready to copy or download for Arduino IDE</p>
+                </div>
+                <button id="btn-close-arduino-code" type="button" title="Close Code Preview" class="touch-target shrink-0 flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="flex-1 min-h-0 overflow-auto bg-slate-950 p-3 sm:p-4">
+                <pre id="arduino-code-preview" class="text-[11px] sm:text-xs leading-relaxed font-mono text-emerald-100 whitespace-pre select-text"></pre>
+            </div>
+            <div class="flex flex-wrap items-center justify-end gap-2 px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
+                <button id="btn-cancel-arduino-code" type="button" class="touch-target px-4 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Close</button>
+                <button id="btn-copy-arduino-code" type="button" class="touch-target px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    <span>Copy Code</span>
+                </button>
+                <button id="btn-download-arduino-code" type="button" class="touch-target px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    <span>Download .ino</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- BOM PREVIEW MODAL -->
     <div id="bom-preview-modal" class="hidden fixed z-[55] bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
         <div class="w-full max-w-5xl max-h-full flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl overflow-hidden">
@@ -2580,6 +2619,381 @@ function openBomPreviewModal(preferredFormat = 'pdf') {
     } catch (err) {
         showToast('Failed to generate BOM preview', true);
     }
+}
+
+let _arduinoCodeCache = { code: '', filename: 'arduino-sketch.ino' };
+
+function getConnectedPinNotes(ardComp) {
+    const notes = [];
+    if (!ardComp) return notes;
+    const def = CATALOG[ardComp.type];
+    if (!def || !def.terminals) return notes;
+    const hitDist = 14;
+    const ptNearSeg = (px, py, x1, y1, x2, y2) => {
+        const dx = x2 - x1, dy = y2 - y1;
+        const lenSq = dx * dx + dy * dy;
+        const t = lenSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy)) <= hitDist;
+    };
+    const isWireTouchingPt = (w, px, py) => {
+        for (let i = 0; i < w.points.length - 1; i++) {
+            if (ptNearSeg(px, py, w.points[i].x, w.points[i].y, w.points[i + 1].x, w.points[i + 1].y)) return true;
+        }
+        return false;
+    };
+    for (const term of def.terminals) {
+        if (!/^(D\d+|A\d+)$/.test(term.id)) continue;
+        const wp = getTermWorldPos(ardComp, term);
+        const startWires = state.wires.filter(w => isWireTouchingPt(w, wp.x, wp.y));
+        if (!startWires.length) continue;
+        // BFS over touching wires to find other component terminals on the same net
+        const visited = new Set(startWires.map(w => w.id));
+        const queue = [...startWires];
+        const attached = new Set();
+        while (queue.length) {
+            const cw = queue.shift();
+            for (const ow of state.wires) {
+                if (visited.has(ow.id)) continue;
+                const hits = ow.points.some(p => isWireTouchingPt(cw, p.x, p.y)) ||
+                             cw.points.some(p => isWireTouchingPt(ow, p.x, p.y));
+                if (hits) { visited.add(ow.id); queue.push(ow); }
+            }
+            for (const oc of state.components) {
+                if (oc.id === ardComp.id) continue;
+                const odef = CATALOG[oc.type];
+                if (!odef || odef.isLabel || !odef.terminals) continue;
+                for (const ot of odef.terminals) {
+                    const op = getTermWorldPos(oc, ot);
+                    if (isWireTouchingPt(cw, op.x, op.y)) {
+                        attached.add(`${oc.tag || odef.defaultTag}.${ot.id}${oc.comment ? ' (' + oc.comment + ')' : ''}`);
+                    }
+                }
+            }
+        }
+        if (attached.size) {
+            notes.push({ pin: term.id, targets: Array.from(attached).slice(0, 3).join(', ') });
+        }
+    }
+    return notes;
+}
+
+function generateArduinoSketch(ardComp, overrideMode, overrideFreq, overrideBuzzerSec) {
+    const comp = ardComp || state.components.find(c => CATALOG[c.type]?.isArduino);
+    if (!comp) return null;
+    const def = CATALOG[comp.type];
+    const boardName = def.boardKind === 'mega' ? 'Arduino Mega 2560 R3' : 'Arduino UNO R3';
+    const mode = overrideMode || comp.arduinoMode || 'blink';
+    const freq = Math.max(0.1, parseFloat(overrideFreq ?? comp.freq ?? 1.0) || 1.0);
+    const buzzerSec = Math.max(1, Math.min(15, parseFloat(overrideBuzzerSec ?? comp.buzzerSec ?? 5.0) || 5.0));
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const safeTag = (comp.tag || 'UNO1').replace(/[^A-Za-z0-9_-]/g, '');
+    const pinNotes = getConnectedPinNotes(comp);
+    const pinMapLines = pinNotes.length
+        ? pinNotes.map(n => ` *   ${n.pin.padEnd(3)} -> ${n.targets}`).join('\n')
+        : ' *   (No external wires traced from digital/analog pins)';
+
+    let code = '';
+    let slug = mode;
+
+    if (mode === 'clock_12v') {
+        slug = 'arduino-clock-12v';
+        code = `/*
+ * ${boardName} (${safeTag}) — 12V 4-Digit 7-Segment Clock
+ * Generated by Electronic Workbench Simulator (${dateStr})
+ *
+ * Traced Wiring:
+${pinMapLines}
+ *
+ * Standard Template 6 Controls:
+ *   A0 -> BTN_HR  (HR +)
+ *   A1 -> BTN_MIN (MIN +)
+ *   A2 -> BTN_RST (RESET to 00:00:00 / 12:00 AM)
+ *   A3 -> BTN_FMT (Toggle 12H / 24H format)
+ */
+
+// --- Output Driver Pins (220Ω -> IRF540N MOSFET Gates, Active HIGH) ---
+const uint8_t PIN_DIG1  = 10;
+const uint8_t PIN_DIG2  = 9;
+const uint8_t PIN_DIG3  = 8;
+const uint8_t PIN_DIG4  = 7;
+const uint8_t PIN_COLON = 6;
+const uint8_t PIN_AMPM  = 5;
+const uint8_t PIN_LED   = LED_BUILTIN; // D13
+
+// --- Tactile Button Input Pins ---
+const uint8_t PIN_BTN_HR  = A0;
+const uint8_t PIN_BTN_MIN = A1;
+const uint8_t PIN_BTN_RST = A2;
+const uint8_t PIN_BTN_FMT = A3;
+
+// On a real breadboard, add a 10kΩ pull-down resistor from A0..A3 to GND,
+// OR wire buttons to GND and set USE_INPUT_PULLUP = true.
+const bool USE_INPUT_PULLUP = false;
+
+int hours   = 12;    // 0..23 internal 24-hour clock
+int minutes = 0;     // 0..59
+int seconds = 0;     // 0..59
+bool is24h  = false; // false = 12H mode (AM/PM active), true = 24H mode
+
+unsigned long lastTickMs = 0;
+bool colonOn = true;
+
+const unsigned long DEBOUNCE_MS = 40;
+struct ButtonState { uint8_t pin; bool lastReading; bool stableState; unsigned long lastChangeMs; };
+ButtonState btnHr  = { PIN_BTN_HR,  false, false, 0 };
+ButtonState btnMin = { PIN_BTN_MIN, false, false, 0 };
+ButtonState btnRst = { PIN_BTN_RST, false, false, 0 };
+ButtonState btnFmt = { PIN_BTN_FMT, false, false, 0 };
+
+bool readButtonRaw(uint8_t pin) {
+  int val = digitalRead(pin);
+  return USE_INPUT_PULLUP ? (val == LOW) : (val == HIGH);
+}
+
+bool buttonPressed(ButtonState &b, unsigned long now) {
+  bool raw = readButtonRaw(b.pin);
+  if (raw != b.lastReading) { b.lastChangeMs = now; b.lastReading = raw; }
+  if ((now - b.lastChangeMs) >= DEBOUNCE_MS && raw != b.stableState) {
+    b.stableState = raw;
+    if (b.stableState) return true;
+  }
+  return false;
+}
+
+void updateOutputs() {
+  bool isPm = (hours >= 12);
+  int dispHour = is24h ? hours : ((hours % 12) == 0 ? 12 : (hours % 12));
+  int h1 = dispHour / 10, h2 = dispHour % 10;
+  int m1 = minutes / 10,  m2 = minutes % 10;
+
+  digitalWrite(PIN_DIG1,  HIGH);
+  digitalWrite(PIN_DIG2,  HIGH);
+  digitalWrite(PIN_DIG3,  HIGH);
+  digitalWrite(PIN_DIG4,  HIGH);
+  digitalWrite(PIN_COLON, colonOn ? HIGH : LOW);
+  digitalWrite(PIN_LED,   colonOn ? HIGH : LOW);
+  digitalWrite(PIN_AMPM,  is24h ? LOW : HIGH);
+
+  static int lastSec = -1;
+  static bool lastFmt = false;
+  if (seconds != lastSec || is24h != lastFmt) {
+    lastSec = seconds; lastFmt = is24h;
+    Serial.print(h1); Serial.print(h2);
+    Serial.print(colonOn ? ':' : ' ');
+    Serial.print(m1); Serial.print(m2);
+    Serial.print(' ');
+    if (seconds < 10) Serial.print('0');
+    Serial.print(seconds);
+    Serial.println(is24h ? " [24H]" : (isPm ? " PM [12H]" : " AM [12H]"));
+  }
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_DIG1,  OUTPUT); pinMode(PIN_DIG2,  OUTPUT);
+  pinMode(PIN_DIG3,  OUTPUT); pinMode(PIN_DIG4,  OUTPUT);
+  pinMode(PIN_COLON, OUTPUT); pinMode(PIN_AMPM,  OUTPUT);
+  pinMode(PIN_LED,   OUTPUT);
+
+  uint8_t mode = USE_INPUT_PULLUP ? INPUT_PULLUP : INPUT;
+  pinMode(PIN_BTN_HR, mode);  pinMode(PIN_BTN_MIN, mode);
+  pinMode(PIN_BTN_RST, mode); pinMode(PIN_BTN_FMT, mode);
+
+  lastTickMs = millis();
+  updateOutputs();
+  Serial.println("Arduino 12V 7-Seg Clock Ready");
+}
+
+void loop() {
+  unsigned long now = millis();
+  if (buttonPressed(btnHr, now))  { hours = (hours + 1) % 24; updateOutputs(); }
+  if (buttonPressed(btnMin, now)) { minutes = (minutes + 1) % 60; updateOutputs(); }
+  if (buttonPressed(btnRst, now)) { hours = 0; minutes = 0; seconds = 0; colonOn = true; lastTickMs = now; updateOutputs(); }
+  if (buttonPressed(btnFmt, now)) { is24h = !is24h; updateOutputs(); }
+
+  unsigned long elapsed = now - lastTickMs;
+  bool nextColon = (elapsed % 1000) < 500;
+  if (nextColon != colonOn) {
+    colonOn = nextColon;
+    digitalWrite(PIN_COLON, colonOn ? HIGH : LOW);
+    digitalWrite(PIN_LED,   colonOn ? HIGH : LOW);
+  }
+  if (elapsed >= 1000) {
+    lastTickMs += 1000;
+    if (++seconds >= 60) {
+      seconds = 0;
+      if (++minutes >= 60) { minutes = 0; hours = (hours + 1) % 24; }
+    }
+    updateOutputs();
+  }
+}
+`;
+    } else if (mode === 'traffic_ctrl') {
+        slug = 'single-lane-traffic-ctrl';
+        const warnMs = Math.round(buzzerSec * 1000);
+        code = `/*
+ * ${boardName} (${safeTag}) — Single-Lane Traffic Control
+ * Generated by Electronic Workbench Simulator (${dateStr})
+ *
+ * Traced Wiring:
+${pinMapLines}
+ */
+
+const uint8_t PIN_WEST_RED   = 8;
+const uint8_t PIN_WEST_GREEN = 9;
+const uint8_t PIN_EAST_RED   = 10;
+const uint8_t PIN_EAST_GREEN = 11;
+const uint8_t PIN_BUZZER     = 12;
+
+const unsigned long GREEN_MS   = 12000;
+const unsigned long WARNING_MS = ${warnMs}; // Configured warning duration (${buzzerSec.toFixed(1)}s)
+const unsigned long ALL_RED_MS = 2000;
+
+enum State { W_GREEN, W_WARN, ALL_RED_1, E_GREEN, E_WARN, ALL_RED_2 };
+State state = W_GREEN;
+unsigned long stateStart = 0;
+
+void applyState(State s) {
+  state = s;
+  stateStart = millis();
+  bool wG = (s == W_GREEN || s == W_WARN);
+  bool eG = (s == E_GREEN || s == E_WARN);
+  bool bz = (s == W_WARN || s == E_WARN);
+  digitalWrite(PIN_WEST_GREEN, wG ? HIGH : LOW);
+  digitalWrite(PIN_WEST_RED,   wG ? LOW  : HIGH);
+  digitalWrite(PIN_EAST_GREEN, eG ? HIGH : LOW);
+  digitalWrite(PIN_EAST_RED,   eG ? LOW  : HIGH);
+  digitalWrite(PIN_BUZZER,     bz ? HIGH : LOW);
+}
+
+void setup() {
+  pinMode(PIN_WEST_RED, OUTPUT);   pinMode(PIN_WEST_GREEN, OUTPUT);
+  pinMode(PIN_EAST_RED, OUTPUT);   pinMode(PIN_EAST_GREEN, OUTPUT);
+  pinMode(PIN_BUZZER, OUTPUT);
+  applyState(W_GREEN);
+}
+
+void loop() {
+  unsigned long elapsed = millis() - stateStart;
+  if (state == W_GREEN   && elapsed >= GREEN_MS)   applyState(W_WARN);
+  if (state == W_WARN    && elapsed >= WARNING_MS) applyState(ALL_RED_1);
+  if (state == ALL_RED_1 && elapsed >= ALL_RED_MS) applyState(E_GREEN);
+  if (state == E_GREEN   && elapsed >= GREEN_MS)   applyState(E_WARN);
+  if (state == E_WARN    && elapsed >= WARNING_MS) applyState(ALL_RED_2);
+  if (state == ALL_RED_2 && elapsed >= ALL_RED_MS) applyState(W_GREEN);
+}
+`;
+    } else if (mode === 'chaser') {
+        slug = 'led-chaser';
+        const stepMs = Math.max(50, Math.round(1000 / freq));
+        code = `/*
+ * ${boardName} (${safeTag}) — LED Chaser (${freq.toFixed(1)} Hz)
+ * Generated by Electronic Workbench Simulator (${dateStr})
+ *
+ * Traced Wiring:
+${pinMapLines}
+ */
+
+const uint8_t CHASER_PINS[] = { 13, 12, 11, 10, 9, 8, 7, 6 };
+const uint8_t NUM_PINS = sizeof(CHASER_PINS) / sizeof(CHASER_PINS[0]);
+const unsigned long STEP_MS = ${stepMs};
+uint8_t idx = 0;
+
+void setup() {
+  for (uint8_t i = 0; i < NUM_PINS; i++) {
+    pinMode(CHASER_PINS[i], OUTPUT);
+    digitalWrite(CHASER_PINS[i], LOW);
+  }
+}
+
+void loop() {
+  for (uint8_t i = 0; i < NUM_PINS; i++) {
+    digitalWrite(CHASER_PINS[i], (i == idx) ? HIGH : LOW);
+  }
+  idx = (idx + 1) % NUM_PINS;
+  delay(STEP_MS);
+}
+`;
+    } else if (mode === 'blink') {
+        slug = 'blink';
+        const halfMs = Math.max(25, Math.round(500 / freq));
+        code = `/*
+ * ${boardName} (${safeTag}) — Blink (${freq.toFixed(1)} Hz)
+ * Generated by Electronic Workbench Simulator (${dateStr})
+ *
+ * Traced Wiring:
+${pinMapLines}
+ */
+
+const uint8_t PIN_LED = LED_BUILTIN; // D13
+const unsigned long HALF_PERIOD_MS = ${halfMs};
+
+void setup() {
+  pinMode(PIN_LED, OUTPUT);
+}
+
+void loop() {
+  digitalWrite(PIN_LED, HIGH);
+  delay(HALF_PERIOD_MS);
+  digitalWrite(PIN_LED, LOW);
+  delay(HALF_PERIOD_MS);
+}
+`;
+    } else {
+        slug = mode === 'rf_tx' ? 'rf-ws2812b' : 'custom-sketch';
+        const initLines = pinNotes.map(n => `  pinMode(${n.pin}, OUTPUT); // ${n.targets}`).join('\n') || '  pinMode(LED_BUILTIN, OUTPUT);';
+        code = `/*
+ * ${boardName} (${safeTag}) — Mode: ${mode}
+ * Generated by Electronic Workbench Simulator (${dateStr})
+ *
+ * Traced Pin Connections:
+${pinMapLines}
+ */
+
+void setup() {
+  Serial.begin(115200);
+${initLines}
+  Serial.println("${boardName} Ready");
+}
+
+void loop() {
+  // Add your custom control logic here.
+  delay(100);
+}
+`;
+    }
+
+    return {
+        code,
+        boardName,
+        mode,
+        tag: safeTag,
+        pinCount: pinNotes.length,
+        filename: `${slug}-${dateStr}.ino`
+    };
+}
+
+function closeArduinoCodeModal() {
+    const modal = document.getElementById('arduino-code-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function openArduinoCodeModal(ardComp, overrideMode, overrideFreq, overrideBuzzerSec) {
+    const res = generateArduinoSketch(ardComp, overrideMode, overrideFreq, overrideBuzzerSec);
+    if (!res) {
+        showToast('Add an Arduino board to the schematic first', true);
+        return;
+    }
+    _arduinoCodeCache = res;
+    const modal = document.getElementById('arduino-code-modal');
+    const pre = document.getElementById('arduino-code-preview');
+    const meta = document.getElementById('arduino-code-meta');
+    if (!modal || !pre) return;
+    pre.textContent = res.code;
+    if (meta) {
+        meta.textContent = `${res.boardName} (${res.tag}) • Mode: ${res.mode} • ${res.pinCount} connected pin${res.pinCount === 1 ? '' : 's'} • ${res.filename}`;
+    }
+    modal.classList.remove('hidden');
 }
 
 function loadSchematicObject(parsed, sourceName = '') {
@@ -6426,6 +6840,38 @@ window.addEventListener('load', () => {
     document.getElementById('input-import-json').addEventListener('change', (e) => { if (e.target.files?.[0]) importSchematicFromJsonFile(e.target.files[0]); e.target.value = ''; });
     document.getElementById('btn-export-png').addEventListener('click', () => { fileMenu.classList.add('hidden'); exportSchematicToPng(); });
     document.getElementById('btn-export-bom')?.addEventListener('click', () => { fileMenu.classList.add('hidden'); openBomPreviewModal('pdf'); });
+    document.getElementById('btn-export-ino')?.addEventListener('click', () => { fileMenu.classList.add('hidden'); openArduinoCodeModal(); });
+    document.getElementById('btn-inspector-ino')?.addEventListener('click', () => {
+        const comp = state.inspectorDraft ? state.components.find(x => x.id === state.inspectorDraft.id) : null;
+        const m = document.getElementById('prop-arduino-mode')?.value;
+        const f = document.getElementById('prop-arduino-freq')?.value;
+        const b = document.getElementById('prop-arduino-buzzer-sec')?.value;
+        openArduinoCodeModal(comp, m, f, b);
+    });
+    document.getElementById('btn-close-arduino-code')?.addEventListener('click', closeArduinoCodeModal);
+    document.getElementById('btn-cancel-arduino-code')?.addEventListener('click', closeArduinoCodeModal);
+    document.getElementById('arduino-code-modal')?.addEventListener('click', (e) => { if (e.target.id === 'arduino-code-modal') closeArduinoCodeModal(); });
+    document.getElementById('btn-copy-arduino-code')?.addEventListener('click', () => {
+        const text = _arduinoCodeCache?.code || '';
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast('Arduino code copied!')).catch(() => showToast('Copy failed', true));
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast('Arduino code copied!'); }
+            catch (e) { showToast('Copy failed', true); }
+            document.body.removeChild(ta);
+        }
+    });
+    document.getElementById('btn-download-arduino-code')?.addEventListener('click', () => {
+        if (!_arduinoCodeCache?.code) return;
+        const blob = new Blob([_arduinoCodeCache.code], { type: 'text/plain;charset=utf-8' });
+        downloadBlob(blob, _arduinoCodeCache.filename || 'arduino-sketch.ino');
+        showToast(`Downloaded ${_arduinoCodeCache.filename}`);
+    });
     document.getElementById('btn-close-bom-preview')?.addEventListener('click', closeBomPreviewModal);
     document.getElementById('btn-cancel-bom-preview')?.addEventListener('click', closeBomPreviewModal);
     document.getElementById('btn-bom-fmt-jpg')?.addEventListener('click', () => setBomPreviewFormat('jpg'));
@@ -6494,6 +6940,7 @@ window.addEventListener('load', () => {
 
     window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') { const bm = document.getElementById('bom-preview-modal'); if (bm && !bm.classList.contains('hidden')) { e.preventDefault(); closeBomPreviewModal(); return; } }
+        if (e.key === 'Escape') { const am = document.getElementById('arduino-code-modal'); if (am && !am.classList.contains('hidden')) { e.preventDefault(); closeArduinoCodeModal(); return; } }
         if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'v') { e.preventDefault(); openOwnershipModal(); return; }
         if (['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)) return;
         if (e.code === 'Space') { state.spacePressed = true; return; }
