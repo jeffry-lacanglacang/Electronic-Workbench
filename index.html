@@ -428,7 +428,11 @@
                     <svg class="w-4 h-4 absolute left-3 top-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     <input id="palette-search" type="text" placeholder="Search components (Arduino, nRF24, WS2812B...)" class="touch-target w-full pl-9 pr-3 py-2 text-xs bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
-                <div id="palette-cat-chips" class="flex gap-1 overflow-x-auto no-scrollbar pb-0.5"></div>
+                <div class="flex items-center gap-1 min-w-0">
+                    <button id="btn-cat-scroll-left" type="button" title="Scroll categories left" aria-label="Scroll categories left" class="shrink-0 w-6 h-6 flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold transition">‹</button>
+                    <div id="palette-cat-chips" class="flex flex-1 flex-nowrap gap-1.5 overflow-x-auto pb-1.5 min-w-0 cursor-grab active:cursor-grabbing" style="touch-action: pan-x; -webkit-overflow-scrolling: touch; scrollbar-width: thin;"></div>
+                    <button id="btn-cat-scroll-right" type="button" title="Scroll categories right" aria-label="Scroll categories right" class="shrink-0 w-6 h-6 flex items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-bold transition">›</button>
+                </div>
             </div>
 
             <div id="palette-container" class="flex-1 overflow-y-auto p-2.5 space-y-3"></div>
@@ -1923,35 +1927,35 @@ function buildTemplate(key) {
                 makeComp('text_label', 'TITLE', 520, 20, { comment: 'SINGLE-LANE TRAFFIC CONTROL · CLICK IR/BEAM SENSORS IN SIM (5s BUZZER)' }),
                 makeComp('psu_9v_1a', 'PSU1', 120, 100, { value: 9 }),
                 makeComp('arduino_uno', 'U1', 460, 280, { arduinoMode: 'traffic_ctrl', buzzerSec: 5.0 }),
-                makeComp('traffic_light', 'TL_W', 760, 180, { comment: 'WEST' }),
+                makeComp('traffic_light', 'TL_W', 760, 120, { comment: 'WEST' }),
                 makeComp('traffic_light', 'TL_E', 760, 340, { comment: 'EAST' }),
                 makeComp('buzzer', 'BZ1', 900, 260, { comment: '5s WARN' }),
                 makeComp('gnd', 'GND1', 760, 460),
                 makeComp('ir_sensor', 'S_W_IN', 120, 360, { comment: 'West Car' }),
                 makeComp('ir_sensor', 'S_E_IN', 200, 360, { comment: 'East Car' }),
                 makeComp('beam_sensor', 'ZONE', 280, 360, { comment: 'Lane Occ' }),
-                makeComp('estop_button', 'ESTOP', 340, 460, { comment: 'E-STOP' })
+                makeComp('estop_button', 'ESTOP', 340, 500, { comment: 'E-STOP' })
             ],
             wires: [
                 makeWire('VCC', [[100, 140], [100, 180], [380, 180]]),
                 makeWire('GND', [[140, 140], [140, 240], [380, 240]]),
-                makeWire('VCC', [[380, 200], [60, 200], [60, 300], [280, 300], [280, 320]]),
-                makeWire('VCC', [[100, 300], [100, 320]]),
-                makeWire('VCC', [[180, 300], [180, 320]]),
-                makeWire('GND', [[380, 240], [40, 240], [40, 280], [300, 280], [300, 320]]),
-                makeWire('GND', [[140, 280], [140, 320]]),
-                makeWire('GND', [[220, 280], [220, 320]]),
+                makeWire('VCC', [[380, 200], [60, 200], [60, 260], [260, 260], [260, 320]]),
+                makeWire('VCC', [[100, 260], [100, 320]]),
+                makeWire('VCC', [[180, 260], [180, 320]]),
+                makeWire('GND', [[380, 240], [300, 240], [300, 320]]),
+                makeWire('GND', [[140, 240], [140, 320]]),
+                makeWire('GND', [[220, 240], [220, 320]]),
                 makeWire('SIG', [[120, 400], [120, 430], [360, 430], [360, 280], [380, 280]]),
                 makeWire('SIG', [[200, 400], [200, 440], [350, 440], [350, 300], [380, 300]]),
-                makeWire('DATA', [[280, 400], [280, 420], [340, 420], [340, 320], [380, 320]]),
-                makeWire('VCC', [[60, 300], [60, 520], [340, 520], [340, 500]]),
-                makeWire('SIG', [[340, 420], [340, 340], [380, 340]]),
-                makeWire('VCC', [[540, 280], [640, 280], [640, 140], [730, 140]]),
-                makeWire('OUT', [[540, 260], [660, 260], [660, 220], [730, 220]]),
+                makeWire('DATA', [[280, 400], [280, 420], [320, 420], [320, 320], [380, 320]]),
+                makeWire('VCC', [[60, 260], [60, 540], [340, 540]]),
+                makeWire('SIG', [[340, 460], [340, 340], [380, 340]]),
+                makeWire('VCC', [[540, 280], [640, 280], [640, 80], [730, 80]]),
+                makeWire('OUT', [[540, 260], [730, 260], [730, 160]]),
                 makeWire('VCC', [[540, 240], [680, 240], [680, 300], [730, 300]]),
                 makeWire('OUT', [[540, 220], [670, 220], [670, 380], [730, 380]]),
                 makeWire('SIG', [[540, 200], [900, 200], [900, 220]]),
-                makeWire('GND', [[760, 240], [820, 240], [820, 400], [760, 400], [760, 440]]),
+                makeWire('GND', [[760, 180], [820, 180], [820, 400], [760, 400], [760, 440]]),
                 makeWire('GND', [[900, 300], [900, 440], [760, 440]])
             ]
         };
@@ -5330,6 +5334,46 @@ function resizeCanvas() {
 
 window.addEventListener('load', () => {
     renderPaletteCategoryChips();
+    (function enableCatHorizontalScroll() {
+        const el = document.getElementById('palette-cat-chips');
+        if (!el) return;
+        el.addEventListener('wheel', (e) => {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.preventDefault();
+                el.scrollLeft += e.deltaY;
+            }
+        }, { passive: false });
+        let isDown = false, startX = 0, startScroll = 0, moved = false;
+        el.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse') return;
+            isDown = true; moved = false; startX = e.clientX; startScroll = el.scrollLeft;
+        });
+        window.addEventListener('pointermove', (e) => {
+            if (!isDown) return;
+            const dx = e.clientX - startX;
+            if (Math.abs(dx) > 4) moved = true;
+            el.scrollLeft = startScroll - dx;
+        });
+        window.addEventListener('pointerup', () => { isDown = false; });
+        el.addEventListener('click', (e) => {
+            if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+        }, true);
+        const btnL = document.getElementById('btn-cat-scroll-left');
+        const btnR = document.getElementById('btn-cat-scroll-right');
+        const updateArrows = () => {
+            if (!btnL || !btnR) return;
+            const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+            btnL.disabled = el.scrollLeft <= 1;
+            btnR.disabled = el.scrollLeft >= maxScroll - 1;
+            btnL.classList.toggle('opacity-30', btnL.disabled);
+            btnR.classList.toggle('opacity-30', btnR.disabled);
+        };
+        if (btnL) btnL.addEventListener('click', () => el.scrollBy({ left: -140, behavior: 'smooth' }));
+        if (btnR) btnR.addEventListener('click', () => el.scrollBy({ left: 140, behavior: 'smooth' }));
+        el.addEventListener('scroll', updateArrows);
+        window.addEventListener('resize', updateArrows);
+        setTimeout(updateArrows, 50);
+    })();
     renderPalette();
     setupCanvasInteractions();
     pushHistory();
